@@ -7,7 +7,7 @@
   <meta name="description" content="Sistem Informasi Pengelolaan Identitas dan Manajemen Pengguna Tahap 2 (Super Admin, Bidang, Sakres) - PU
   Pekerjaan Umum.">
   <title>Portal Pengguna - PU Pekerjaan Umum (Tahap 2)</title>
-  <link rel="stylesheet" href="style.css?v=11.0">
+  <link rel="stylesheet" href="style.css?v=12.0">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%230F294A%22 rx=%2210%22/><text y=%2268%22 x=%2250%22 text-anchor=%22middle%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23FABE2C%22>PU</text></svg>">
 </head>
@@ -17,7 +17,7 @@
 
     <!-- Header Resmi PU Pekerjaan Umum -->
     <header class="pu-topbar">
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <div class="topbar-brand-group">
         <!-- Tombol Toggle Menu Navigator (Aktif saat login di pojok kiri atas) -->
         <button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" title="Buka/Tutup Menu Navigator"
           style="display: inline-flex;" aria-label="Toggle Menu">
@@ -29,15 +29,13 @@
           <span>Menu</span>
         </button>
 
-        <div class="pu-brand" style="display:flex; align-items:center; gap:0.75rem;">
+        <div class="pu-brand">
           <div class="logo-shine-wrapper">
-            <img src="logo-pu.webp" alt="Logo PU" class="pu-logo-img"
-              style="width:40px; height:40px; object-fit:contain; border-radius:6px; flex-shrink:0;">
+            <img src="logo-pu.webp" alt="Logo PU" class="pu-logo-img">
           </div>
           <div class="pu-brand-text">
             <span class="pu-brand-title">PU PEKERJAAN UMUM</span>
-            <span class="pu-brand-sub">Sistem Manajemen Pengguna &amp; Autentikasi Pegawai (Super Admin
-              &bull; Bidang &bull; Sakres)</span>
+            <span class="pu-brand-sub" title="Sistem Manajemen Pengguna &amp; Autentikasi Pegawai">Sistem Manajemen Pengguna &amp; Autentikasi</span>
           </div>
         </div>
       </div>
@@ -51,7 +49,8 @@
           </svg>
           <span id="topbarClockText">Memuat waktu...</span>
         </div>
-        <div class="topbar-server-pill" id="topbarStatusPill" title="Status Petugas &amp; Bidang Terkoneksi" style="cursor:default;">
+        <div class="topbar-server-pill" id="topbarStatusPill" title="Status Petugas &amp; Bidang Terkoneksi"
+          style="cursor:default;">
           <span class="server-pulse-dot"></span>
           <span id="topbarStatusText">Admin Online</span>
         </div>
@@ -396,193 +395,260 @@
 
         <div class="dashboard-layout">
 
-          <!-- SIDEBAR NAVIGATOR MENU (POJOK KIRI) -->
+          <!-- SIDEBAR NAVIGATOR MENU (GLASSY SIDEBAR V10) -->
           <aside class="dashboard-sidebar" id="dashboardSidebar">
 
-            <!-- User Info di Atas Sidebar -->
-            <div class="sidebar-user-card" style="display:flex; justify-content:space-between; align-items:center;">
-              <div style="display:flex; align-items:center; gap:0.75rem;">
-                <div class="sidebar-avatar" id="sidebarAvatar">BS</div>
-                <div>
-                  <div class="sidebar-user-name" id="sidebarUserName">Drs. Bambang Sudiro, M.Si.</div>
-                  <div class="sidebar-user-role" id="sidebarUserRole"><span class="badge-role badge-role-super">Super
-                      Admin</span></div>
+            <!-- Kolom Kiri: Glassy Main Sidebar -->
+            <div class="sidebar-glass-main">
+
+              <!-- Header Brand & Tombol Tutup -->
+              <div class="sidebar-brand-header">
+                <div class="sidebar-brand-left">
+                  <div class="sidebar-brand-logo">
+                    <img src="logo-pu.webp" alt="Logo PU" onerror="this.style.display='none'">
+                  </div>
+                  <div class="sidebar-brand-text">
+                    <div class="sidebar-brand-title">Portal PU</div>
+                    <div class="sidebar-brand-sub">Workspace Kedinasan</div>
+                  </div>
+                </div>
+                <button type="button" class="btn-sidebar-close" onclick="toggleSidebar()" aria-label="Tutup Menu" title="Tutup Sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="15" height="15">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Search Pill -->
+              <div class="sidebar-search-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sidebar-search-icon">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="Cari menu..." autocomplete="off">
+                <span class="sidebar-search-kbd">⌘K</span>
+              </div>
+
+              <!-- Judul Navigasi -->
+              <div class="sidebar-nav-title">
+                <span>Menu Navigasi</span>
+                <span class="sidebar-nav-dot"></span>
+              </div>
+
+              <!-- Daftar Menu Navigator -->
+              <nav class="sidebar-menu" id="sidebarMenuList">
+                <!-- Menu 1: Beranda Utama -->
+                <button type="button" class="sidebar-menu-btn active" data-page="pageDashboard" data-rail-label="BERANDA" id="navMenuDashboard">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="9"></rect>
+                        <rect x="14" y="3" width="7" height="5"></rect>
+                        <rect x="14" y="12" width="7" height="9"></rect>
+                        <rect x="3" y="16" width="7" height="5"></rect>
+                      </svg>
+                    </span>
+                    <span>Beranda Ringkasan</span>
+                  </div>
+                  <span class="menu-badge menu-badge-live">Live</span>
+                </button>
+
+                <!-- Menu 2: Data Pegawai / User Management -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageUsers" data-rail-label="PEGAWAI" id="navMenuUsers">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                      </svg>
+                    </span>
+                    <span>Data Pegawai</span>
+                  </div>
+                  <span class="menu-counter" id="menuCountUsers">11</span>
+                </button>
+
+                <!-- Menu 3: Unit Kerja PU -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageUnits" data-rail-label="UNIT KERJA" id="navMenuUnits">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                      </svg>
+                    </span>
+                    <span>Unit Kerja PU</span>
+                  </div>
+                  <span class="menu-badge">11 Unit</span>
+                </button>
+
+                <!-- Menu 4: Laporan & Ekspor Data -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageReports" data-rail-label="LAPORAN" id="navMenuReports">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                      </svg>
+                    </span>
+                    <span>Laporan &amp; Ekspor</span>
+                  </div>
+                  <span class="menu-badge">CSV</span>
+                </button>
+
+                <!-- Menu 5: Log Aktivitas Kedinasan -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageAudit" data-rail-label="AUDIT LOG" id="navMenuAudit">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 15 14"></polyline>
+                      </svg>
+                    </span>
+                    <span>Log Aktivitas</span>
+                  </div>
+                  <span class="menu-badge" id="menuAuditBadge">Audit</span>
+                </button>
+
+                <!-- Menu 6: Kotak Masuk Permohonan Publik -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageInboxPublic" data-rail-label="KOTAK MASUK" id="navMenuInboxPublic">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                      </svg>
+                    </span>
+                    <span>Kotak Masuk</span>
+                  </div>
+                  <span class="menu-counter notif-pulse menu-badge-alert" id="menuCountInboxPublic">4</span>
+                </button>
+
+                <!-- Menu Baru: Buku Agenda Surat Masuk & Keluar Realtime -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageAgendaSurat" data-rail-label="AGENDA SURAT" id="navMenuAgendaSurat">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                      </svg>
+                    </span>
+                    <span>Buku Agenda Surat</span>
+                  </div>
+                  <span class="menu-badge menu-badge-gold">Realtime</span>
+                </button>
+
+                <!-- Menu Khusus Super Admin: Laporan Lupa Password Akun Pegawai -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageResetRequests" data-rail-label="LUPA SANDI" id="navMenuResetRequests"
+                  style="display:none;">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                    </span>
+                    <span>Laporan Lupa Sandi</span>
+                  </div>
+                  <span class="menu-counter notif-pulse menu-badge-alert" id="menuCountResetRequests"
+                    style="display:none;">0</span>
+                </button>
+
+                <!-- Menu 7: Regulasi & SOP PU -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageRegulations" data-rail-label="REGULASI" id="navMenuRegulations">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                      </svg>
+                    </span>
+                    <span>Regulasi &amp; SOP</span>
+                  </div>
+                  <span class="menu-badge">SPBE</span>
+                </button>
+
+                <!-- Menu 8: Profil Akun Saya -->
+                <button type="button" class="sidebar-menu-btn" data-page="pageProfile" data-rail-label="PROFIL" id="navMenuProfile">
+                  <div class="sidebar-menu-left">
+                    <span class="menu-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <circle cx="9" cy="10" r="2"></circle>
+                        <line x1="15" y1="8" x2="17" y2="8"></line>
+                        <line x1="15" y1="12" x2="17" y2="12"></line>
+                      </svg>
+                    </span>
+                    <span>Profil Akun Saya</span>
+                  </div>
+                </button>
+              </nav>
+
+              <!-- Kartu Aksi Cepat & Keluar Sesi (Mirip Go Pro Card di Referensi) -->
+              <div class="sidebar-footer">
+                <div class="sidebar-promo-card">
+                  <div class="sidebar-promo-info">
+                    <div class="sidebar-promo-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="sidebar-promo-title">Sesi Aktif</div>
+                      <div class="sidebar-promo-sub">Portal SPBE PU</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-sidebar-logout" id="sidebarLogoutBtn">
+                    <span>Keluar</span>
+                  </button>
+                </div>
+
+                <!-- User Profile Footer -->
+                <div class="sidebar-user-card">
+                  <div class="sidebar-avatar-wrap">
+                    <div class="sidebar-avatar" id="sidebarAvatar">BS</div>
+                    <span class="sidebar-online-dot"></span>
+                  </div>
+                  <div class="sidebar-user-meta">
+                    <div class="sidebar-user-name" id="sidebarUserName">Drs. Bambang Sudiro, M.Si.</div>
+                    <div class="sidebar-user-role" id="sidebarUserRole"><span class="badge-role badge-role-super">Super Admin</span></div>
+                  </div>
                 </div>
               </div>
-              <button type="button" class="btn-sidebar-close" onclick="toggleSidebar()" aria-label="Tutup Menu"
-                style="background:rgba(255,255,255,0.15); border:none; color:#fff; font-size:1.15rem; width:28px; height:28px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;">&times;</button>
+
             </div>
 
-            <!-- Judul Navigasi -->
-            <div class="sidebar-nav-title">Menu Navigasi Portal</div>
-
-            <!-- Daftar Menu Navigator -->
-            <nav class="sidebar-menu">
-              <!-- Menu 1: Beranda Utama -->
-              <button type="button" class="sidebar-menu-btn active" data-page="pageDashboard" id="navMenuDashboard">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="3" y="3" width="7" height="9"></rect>
-                      <rect x="14" y="3" width="7" height="5"></rect>
-                      <rect x="14" y="12" width="7" height="9"></rect>
-                      <rect x="3" y="16" width="7" height="5"></rect>
-                    </svg>
-                  </span>
-                  <span>Beranda Ringkasan</span>
-                </div>
-                <span class="menu-badge" style="background:#DCFCE7; color:#166534; font-weight:700;">Live</span>
-              </button>
-
-              <!-- Menu 2: Data Pegawai / User Management -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageUsers" id="navMenuUsers">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="9" cy="7" r="4"></circle>
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                  </span>
-                  <span>Data Pegawai</span>
-                </div>
-                <span class="menu-counter" id="menuCountUsers"
-                  style="background:#0F294A; color:#FABE2C; font-weight:800;">11</span>
-              </button>
-
-              <!-- Menu 3: Unit Kerja PU -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageUnits" id="navMenuUnits">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                      <polyline points="9 22 9 12 15 12 15 22" />
-                    </svg>
-                  </span>
-                  <span>Unit Kerja PU</span>
-                </div>
-                <span class="menu-badge" style="background:#E2E8F0; color:#334155;">11 Unit</span>
-              </button>
-
-              <!-- Menu 4: Laporan & Ekspor Data -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageReports" id="navMenuReports">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                      <polyline points="14 2 14 8 20 8"></polyline>
-                      <line x1="16" y1="13" x2="8" y2="13"></line>
-                      <line x1="16" y1="17" x2="8" y2="17"></line>
-                    </svg>
-                  </span>
-                  <span>Laporan &amp; Ekspor</span>
-                </div>
-                <span class="menu-badge" style="background:#DCFCE7; color:#166534;">Excel/CSV</span>
-              </button>
-
-              <!-- Menu 5: Log Aktivitas Kedinasan -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageAudit" id="navMenuAudit">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <polyline points="12 6 12 12 15 14"></polyline>
-                    </svg>
-                  </span>
-                  <span>Log Aktivitas</span>
-                </div>
-                <span class="menu-badge" id="menuAuditBadge" style="background:#FEF3C7; color:#92400E;">Audit</span>
-              </button>
-
-              <!-- Menu 6: Kotak Masuk Permohonan Publik (Aspirasi Warga & Perusahaan) -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageInboxPublic" id="navMenuInboxPublic">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                      <polyline points="22,6 12,13 2,6"></polyline>
-                    </svg>
-                  </span>
-                  <span>Kotak Masuk Laporan</span>
-                </div>
-                <span class="menu-counter notif-pulse" id="menuCountInboxPublic"
-                  style="background:#EF4444; color:#fff; font-weight:800;">4 Baru</span>
-              </button>
-
-              <!-- Menu Baru: Buku Agenda Surat Masuk & Keluar Realtime (Sesuai BBWS Cimancis) -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageAgendaSurat" id="navMenuAgendaSurat">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                      <polyline points="14 2 14 8 20 8"></polyline>
-                      <line x1="16" y1="13" x2="8" y2="13"></line>
-                      <line x1="16" y1="17" x2="8" y2="17"></line>
-                      <polyline points="10 9 9 9 8 9"></polyline>
-                    </svg>
-                  </span>
-                  <span>Buku Agenda Surat</span>
-                </div>
-                <span class="menu-badge" style="background:#0F294A; color:#FABE2C; font-weight:800;">Realtime</span>
-              </button>
-
-              <!-- Menu Khusus Super Admin: Laporan Lupa Password Akun Pegawai -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageResetRequests" id="navMenuResetRequests"
-                style="display:none;">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                  </span>
-                  <span>Laporan Lupa Sandi</span>
-                </div>
-                <span class="menu-counter notif-pulse" id="menuCountResetRequests"
-                  style="background:#D97706; color:#fff; font-weight:800; display:none;">0</span>
-              </button>
-
-              <!-- Menu 7: Regulasi & SOP PU -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageRegulations" id="navMenuRegulations">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                    </svg>
-                  </span>
-                  <span>Regulasi &amp; SOP</span>
-                </div>
-                <span class="menu-badge" style="background:#F1F5F9; color:#475569;">SPBE</span>
-              </button>
-
-              <!-- Menu 7: Profil Akun Saya -->
-              <button type="button" class="sidebar-menu-btn" data-page="pageProfile" id="navMenuProfile">
-                <div class="sidebar-menu-left">
-                  <span class="menu-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                      <circle cx="9" cy="10" r="2"></circle>
-                      <line x1="15" y1="8" x2="17" y2="8"></line>
-                      <line x1="15" y1="12" x2="17" y2="12"></line>
-                    </svg>
-                  </span>
-                  <span>Profil Akun Saya</span>
-                </div>
-              </button>
-            </nav>
-
-            <!-- Footer Sidebar: Tombol Keluar Sesi Cepat -->
-            <div class="sidebar-footer">
-              <button type="button" class="btn-sidebar-logout" id="sidebarLogoutBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                  <polyline points="16 17 21 12 16 7"></polyline>
-                  <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
-                <span>Keluar Sesi</span>
-              </button>
+            <!-- Kolom Kanan: White Pill Rail -->
+            <div class="sidebar-white-rail" aria-label="Pintasan Cepat">
+              <div class="rail-actions-top">
+                <button type="button" class="rail-btn rail-btn-primary" onclick="switchSidebarPage('pageDashboard')" title="Beranda">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18">
+                    <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                    <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                    <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+                  </svg>
+                </button>
+                <button type="button" class="rail-btn" onclick="switchSidebarPage('pageUsers')" title="Data Pegawai">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <button type="button" class="rail-btn" onclick="switchSidebarPage('pageProfile')" title="Profil Akun">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </button>
+              </div>
+              <div class="rail-active-label" id="railActiveLabel">BERANDA</div>
             </div>
 
           </aside>

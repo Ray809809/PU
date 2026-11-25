@@ -1082,10 +1082,14 @@ function hideAuthenticatedWidgets() {
 
 // Beralih Halaman Melalui Menu Navigator Sidebar
 window.switchSidebarPage = function (targetPageId) {
-  // Update tombol menu aktif di sidebar
+  // Update tombol menu aktif di sidebar & label vertikal di white rail
+  const railActiveLabel = document.getElementById('railActiveLabel');
   document.querySelectorAll('.sidebar-menu-btn').forEach((btn) => {
     if (btn.getAttribute('data-page') === targetPageId) {
       btn.classList.add('active');
+      if (railActiveLabel) {
+        railActiveLabel.textContent = btn.getAttribute('data-rail-label') || 'PORTAL PU';
+      }
     } else {
       btn.classList.remove('active');
     }
@@ -2158,6 +2162,18 @@ function initEvents() {
       if (targetPage) switchSidebarPage(targetPage);
     });
   });
+
+  // Pencarian Menu Sidebar (Glassy Sidebar V10)
+  const sidebarSearchInput = document.getElementById('sidebarSearchInput');
+  if (sidebarSearchInput) {
+    sidebarSearchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.sidebar-menu-btn').forEach((btn) => {
+        const text = btn.textContent.toLowerCase();
+        btn.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    });
+  }
 
   // Tombol Toggle Sidebar (Pojok Kiri Atas)
   if (elements.btnToggleSidebar) {
