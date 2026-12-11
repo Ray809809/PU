@@ -170,6 +170,7 @@ function normalizeReport(r) {
   const unit = r.targetUnit || r.unit || 'Belum Didisposisi';
   return {
     ticket: r.ticket || 'PU-PUB-' + Math.floor(1000 + Math.random() * 9000),
+    noUrut: r.noUrut || null,
     date: r.date || formatCurrentDateTime(false),
     reporterName: r.reporterName || r.nama || r.name || 'Pemohon Tanpa Nama',
     contact: r.contact || r.phone || r.telepon || '-',
@@ -188,7 +189,9 @@ function normalizeReport(r) {
     // Batas Waktu / Deadline Penanganan Laporan
     deadline: r.deadline || null,
     deadlineNotes: r.deadlineNotes || '',
-    // Data Surat Balasan Resmi dari Sakres
+    // Data Surat Masuk & Surat Balasan Resmi dari Sakres
+    hasOfficialLetter: Boolean(r.hasOfficialLetter),
+    letterData: r.letterData || null,
     replyLetter: r.replyLetter || null
     // Contoh struktur replyLetter:
     // {
@@ -494,45 +497,168 @@ const Storage = {
   },
 
   getPublicReports() {
+    const buildNovSeed = () => {
+      if (typeof SEED_AGENDA_SURAT_2026 === 'undefined' || !Array.isArray(SEED_AGENDA_SURAT_2026)) return [];
+      const mapDisposisiToUnit = (disp) => {
+        const d = (disp || '').toLowerCase();
+        if (d.includes('op')) return 'Bidang OP';
+        if (d.includes('kpi')) return 'Bidang KPI';
+        if (d.includes('pjsa')) return 'Bidang PJSA';
+        if (d.includes('pjpa')) return 'Bidang PJPA';
+        if (d.includes('tu') || d.includes('bmn')) return 'Bagian TU';
+        return 'Belum Didisposisi';
+      };
+      const mapServiceType = (perihal) => {
+        const p = (perihal || '').toLowerCase();
+        if (p.includes('normalisasi') || p.includes('tanggul') || p.includes('pompa') || p.includes('pintu air') || p.includes('alat berat')) {
+          return 'Layanan Normalisasi & Alat Berat';
+        }
+        if (p.includes('data') || p.includes('peta') || p.includes('informasi')) {
+          return 'Permohonan Data & Informasi';
+        }
+        if (p.includes('pengaduan') || p.includes('laporan')) {
+          return 'Layanan Pengaduan Masyarakat';
+        }
+        if (p.includes('tanah') || p.includes('lahan') || p.includes('bmn')) {
+          return 'Layanan Aset BMN';
+        }
+        return 'Permohonan Layanan Umum';
+      };
+
+      return SEED_AGENDA_SURAT_2026
+        .filter((item) => item.bulan === 'November' || (item.tanggal && item.tanggal.startsWith('2026-11')))
+        .map((item) => normalizeReport({
+          ticket: `PU-${item.noUrut}`,
+          date: `${item.tanggal || '2026-11-02'} 08:00`,
+          reporterName: item.asalTujuan || 'Pemohon',
+          contact: item.kontak || (item.masukVia ? `Via ${item.masukVia}` : '-'),
+          email: (item.kontak && item.kontak.includes('@')) ? item.kontak : '-',
+          originAgency: item.asalTujuan || '-',
+          applicantCategory: `Surat Masuk (${(item.masukVia || 'Resmi').toUpperCase()})`,
+          serviceType: mapServiceType(item.perihal),
+          targetUnit: mapDisposisiToUnit(item.disposisi),
+          subject: item.perihal || '-',
+          location: item.tanggalSurat || '-',
+          description: `No. Surat: ${item.noSurat}${item.disposisi ? ' | Disposisi: ' + item.disposisi : ''}${item.tindakLanjut ? ' | Tindak Lanjut: ' + item.tindakLanjut : ''}`,
+          status: item.ceklis ? 'Selesai Ditangani' : (item.tindakLanjut ? 'Sedang Diproses' : 'Menunggu Verifikasi Dinas')
+        }))
+        .filter(Boolean);
+    };
+
     const data = localStorage.getItem('pu_public_reports');
-    if (!data) {
-      localStorage.setItem('pu_public_reports', JSON.stringify([]));
-      return [];
+    if (!data || data === '[]') {
+      const novReports = buildNovSeed();
+      localStorage.setItem('pu_public_reports', JSON.stringify(novReports));
+      return novReports;
     }
     try {
       const parsed = JSON.parse(data);
-      if (!Array.isArray(parsed)) {
-        localStorage.setItem('pu_public_reports', JSON.stringify([]));
-        return [];
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        const novReports = buildNovSeed();
+        localStorage.setItem('pu_public_reports', JSON.stringify(novReports));
+        return novReports;
       }
       return parsed.map(normalizeReport).filter(Boolean);
     } catch (e) {
-      localStorage.setItem('pu_public_reports', JSON.stringify([]));
-      return [];
+      const novReports = buildNovSeed();
+      localStorage.setItem('pu_public_reports', JSON.stringify(novReports));
+      return novReports;
     }
   },
 
   addPublicReport(report) {
     const validReport = normalizeReport(report);
-    if (!validReport) return;
+    if (!validReport) return null;
+    if (!validReport.noUrut) {
+      validReport.noUrut = this.getNextAgendaUrut();
+    }
+    if (!validReport.ticket || /^PU-(PUB|LAP)-\d+$/.test(validReport.ticket)) {
+      validReport.ticket = `PU-${validReport.noUrut}`;
+    }
     const list = this.getPublicReports();
     list.unshift(validReport);
     localStorage.setItem('pu_public_reports', JSON.stringify(list));
+
+    // Sinkronkan juga ke Buku Agenda Surat Masuk agar nomor urut berlanjut konsisten
+    const agendaList = this.getAgendaSurat();
+    const alreadyInAgenda = agendaList.some((a) => Number(a.noUrut) === Number(validReport.noUrut));
+    if (!alreadyInAgenda) {
+      const ld = validReport.letterData || {};
+      const tglIso = (validReport.date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+      const dObj = new Date(tglIso);
+      const bulanNama = (typeof NAMA_BULAN_AGENDA !== 'undefined' && NAMA_BULAN_AGENDA[dObj.getMonth()]) || 'Desember';
+      agendaList.unshift({
+        id: `AGD-${validReport.noUrut}`,
+        noUrut: validReport.noUrut,
+        tipe: 'Masuk',
+        tanggal: tglIso,
+        tanggalSurat: ld.tglSurat || tglIso,
+        noSurat: ld.noSurat || validReport.ticket,
+        asalTujuan: ld.pengirim || validReport.originAgency || validReport.reporterName,
+        perihal: ld.perihal || validReport.subject,
+        masukVia: ld.masukVia || validReport.applicantCategory || 'Portal Web',
+        kontak: ld.kontak || validReport.contact || '-',
+        durasiHari: '0',
+        disposisi: validReport.targetUnit && validReport.targetUnit !== 'Belum Didisposisi' ? validReport.targetUnit : '',
+        tindakLanjut: '',
+        noSuratBalasan: '',
+        tglSuratBalasan: '',
+        linkSuratBalasan: '',
+        ceklis: false,
+        bulan: bulanNama
+      });
+      this.saveAgendaSurat(agendaList);
+    }
+
     // Kirim langsung ke Cloud Firebase agar HP lain / Laptop Admin langsung menerima
     syncReportToCloud(validReport);
+    return validReport;
+  },
+
+  getNextAgendaUrut() {
+    const agendaList = this.getAgendaSurat();
+    let maxUrut = 1616; // Nomor urut terakhir dari data rekap laporan (Oktober-November 2026)
+    agendaList.forEach((item) => {
+      const n = parseInt(item && item.noUrut, 10);
+      if (!Number.isNaN(n) && n > maxUrut) maxUrut = n;
+    });
+    try {
+      const rawReports = JSON.parse(localStorage.getItem('pu_public_reports') || '[]');
+      if (Array.isArray(rawReports)) {
+        rawReports.forEach((r) => {
+          const nUrut = parseInt(r && r.noUrut, 10);
+          if (!Number.isNaN(nUrut) && nUrut > maxUrut) maxUrut = nUrut;
+          const m = String((r && r.ticket) || '').match(/^PU-(\d+)$/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (!Number.isNaN(n) && n > maxUrut) maxUrut = n;
+          }
+        });
+      }
+    } catch (e) {}
+    return maxUrut + 1;
   },
 
   getAgendaSurat() {
     const data = localStorage.getItem('pu_agenda_surat_2026');
-    if (!data) {
-      localStorage.setItem('pu_agenda_surat_2026', JSON.stringify([]));
-      return [];
+    const getSeed = () => (typeof SEED_AGENDA_SURAT_2026 !== 'undefined' && Array.isArray(SEED_AGENDA_SURAT_2026))
+      ? SEED_AGENDA_SURAT_2026
+      : [];
+    if (!data || data === '[]') {
+      const seed = getSeed();
+      localStorage.setItem('pu_agenda_surat_2026', JSON.stringify(seed));
+      return seed;
     }
     try {
       const parsed = JSON.parse(data);
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        const seed = getSeed();
+        localStorage.setItem('pu_agenda_surat_2026', JSON.stringify(seed));
+        return seed;
+      }
+      return parsed;
     } catch (e) {
-      return [];
+      return getSeed();
     }
   },
 
@@ -1123,6 +1249,8 @@ window.switchSidebarPage = function (targetPageId) {
     renderDaftarAgendaSurat();
   } else if (targetPageId === 'pageResetRequests') {
     renderResetRequestsTable();
+  } else if (targetPageId === 'pageVideo3D') {
+    initVideo3DPage();
   } else if (targetPageId === 'pageProfile') {
     renderProfilePage();
   }
@@ -2365,9 +2493,9 @@ function handlePublicReportSubmit(e) {
   // Tentukan otomatis unit disposisi berdasarkan kata kunci perihal & jenis layanan
   const targetUnit = getAutoAssignedUnit(serviceType, subject, description);
 
-  // Buat nomor tiket unik
-  const randomNum = Math.floor(1000 + Math.random() * 9000);
-  const ticket = `PU-PUB-${randomNum}`;
+  // Buat nomor tiket berlanjut dari rekap laporan terakhir (1616 -> 1617, dst.)
+  const nextUrut = Storage.getNextAgendaUrut();
+  const ticket = `PU-${nextUrut}`;
 
   const now = new Date();
   const dateStr = now.getFullYear() + '-' +
@@ -2923,9 +3051,12 @@ window.renderDaftarAgendaSurat = function () {
   }
   if (search) {
     list = list.filter(item =>
-      item.noSurat.toLowerCase().includes(search) ||
-      item.asalTujuan.toLowerCase().includes(search) ||
-      item.perihal.toLowerCase().includes(search)
+      String(item.noUrut || '').toLowerCase().includes(search) ||
+      (item.noSurat || '').toLowerCase().includes(search) ||
+      (item.asalTujuan || '').toLowerCase().includes(search) ||
+      (item.perihal || '').toLowerCase().includes(search) ||
+      (item.disposisi || '').toLowerCase().includes(search) ||
+      (item.tindakLanjut || '').toLowerCase().includes(search)
     );
   }
 
@@ -2939,21 +3070,30 @@ window.renderDaftarAgendaSurat = function () {
 
   tbody.innerHTML = list.map((item, idx) => {
     const isMasuk = item.tipe === 'Masuk';
+    const viaBadge = item.masukVia ? `<span style="font-size:0.72rem; color:#475569;">Via: ${escapeHtml(item.masukVia)}${item.kontak ? ' • ' + escapeHtml(item.kontak) : ''}</span>` : '';
+    const disposisiInfo = item.disposisi ? `<div style="font-size:0.74rem; color:#1E3A8A; margin-top:3px;"><strong>Disposisi:</strong> ${escapeHtml(item.disposisi)}</div>` : '';
+    const tlInfo = item.tindakLanjut ? `<div style="font-size:0.74rem; color:#047857; margin-top:2px;"><strong>Tindak Lanjut:</strong> ${escapeHtml(item.tindakLanjut)}</div>` : '';
     return `
       <tr>
-        <td style="text-align:center; font-weight:700; color:#64748B;">${idx + 1}</td>
+        <td style="text-align:center; font-weight:700; color:#64748B;">${item.noUrut || (idx + 1)}</td>
         <td>
           <span class="badge-role" style="${isMasuk ? 'background:#EFF6FF; color:#1D4ED8; border:1px solid #93C5FD;' : 'background:#FEF3C7; color:#92400E; border:1px solid #FCD34D;'} font-weight:700; font-size:0.75rem;">
             ${isMasuk ? '📥 Surat Masuk' : '📤 Surat Keluar'}
           </span>
         </td>
         <td><strong style="font-family:monospace; color:#0F294A;">${escapeHtml(item.noSurat)}</strong></td>
-        <td><span style="font-size:0.8rem; color:#475569;">${escapeHtml(item.tanggal)}</span></td>
+        <td>
+          <span style="font-size:0.8rem; color:#475569;">${escapeHtml(item.tanggal)}</span>
+          ${item.durasiHari ? `<div style="font-size:0.7rem; color:#64748B;">${escapeHtml(String(item.durasiHari))} hari</div>` : ''}
+        </td>
         <td>
           <div style="font-weight:700; color:#0F294A;">${escapeHtml(item.asalTujuan)}</div>
+          ${viaBadge}
         </td>
-        <td style="max-width:250px;">
+        <td style="max-width:290px;">
           <div style="font-weight:600; font-size:0.82rem; color:#1E293B;">${escapeHtml(item.perihal)}</div>
+          ${disposisiInfo}
+          ${tlInfo}
         </td>
         <td style="text-align:center;">
           <button type="button" onclick="toggleCeklisAgenda('${escapeHtml(item.id)}')" 
@@ -3007,9 +3147,11 @@ window.handleSaveSuratAgenda = function (e) {
 
   const d = new Date(tanggal);
   const bulanNama = NAMA_BULAN_AGENDA[d.getMonth()] || 'November';
+  const nextUrut = Storage.getNextAgendaUrut();
 
   const newItem = {
-    id: 'AGD-' + Date.now().toString().slice(-6),
+    id: 'AGD-' + nextUrut,
+    noUrut: nextUrut,
     tipe,
     tanggal,
     noSurat,
@@ -3023,7 +3165,7 @@ window.handleSaveSuratAgenda = function (e) {
   list.unshift(newItem);
   Storage.saveAgendaSurat(list);
 
-  showToast('Tercatat di Agenda', `Surat ${noSurat} berhasil disimpan ke Buku Agenda Surat ${tipe}.`, 'success');
+  showToast('Tercatat di Agenda', `Surat No. Urut #${nextUrut} (${noSurat}) berhasil disimpan ke Buku Agenda Surat ${tipe}.`, 'success');
   closeModalCatatSuratManual();
   document.getElementById('formCatatSuratAgenda').reset();
   renderDaftarAgendaSurat();
@@ -4054,6 +4196,306 @@ window.bantuResetPassword = function (userId) {
 
 document.addEventListener('DOMContentLoaded', () => {
   initApp();
+  initVideo3DPage();
+  if (currentUser) {
+    if (window.location.hash === '#anim3d') openSopVideo3D('anim3d');
+    else if (window.location.hash === '#video3d') openSopVideo3D('video');
+  }
   setTimeout(generateAdminCaptcha, 300);
 });
+
+// ================= HALAMAN VIDEO & ANIMASI 3D =================
+let video3dInitialized = false;
+let anim3dFrameId = null;
+let anim3dRunning = true;
+let anim3dModel = 'building';
+let anim3dSpeed = 1;
+let anim3dRotX = 0.35;
+let anim3dRotY = 0.55;
+let anim3dDragging = false;
+let anim3dLastX = 0;
+let anim3dLastY = 0;
+
+function initVideo3DPage() {
+  const videoEl = document.getElementById('video3dPlayer');
+  const emptyState = document.getElementById('video3dEmptyState');
+  const fileInput = document.getElementById('video3dFileInput');
+  const fileNameLabel = document.getElementById('video3dFileName');
+
+  if (!video3dInitialized) {
+    video3dInitialized = true;
+
+    if (videoEl && emptyState) {
+      videoEl.addEventListener('loadeddata', () => {
+        emptyState.style.display = 'none';
+      });
+      videoEl.addEventListener('error', () => {
+        emptyState.style.display = 'flex';
+      });
+      const sourceEl = videoEl.querySelector('source');
+      if (sourceEl) {
+        sourceEl.addEventListener('error', () => {
+          emptyState.style.display = 'flex';
+        });
+      }
+    }
+
+    if (fileInput && videoEl) {
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const objectUrl = URL.createObjectURL(file);
+        videoEl.src = objectUrl;
+        videoEl.load();
+        if (emptyState) emptyState.style.display = 'none';
+        if (fileNameLabel) fileNameLabel.textContent = `File: ${file.name}`;
+        switchSidebarPage('pageVideo3D');
+        switchVideo3DTab('video');
+        videoEl.play().catch(() => {});
+        showToast('Video Dimuat', `Memutar "${file.name}".`, 'success');
+      });
+    }
+
+    setupAnim3DCanvasEvents();
+  }
+
+  if (document.getElementById('video3dPanelCanvas')?.style.display !== 'none') {
+    startAnim3DLoop();
+  }
+}
+
+window.openSopVideo3D = function (tab) {
+  switchSidebarPage('pageVideo3D');
+  switchVideo3DTab(tab || 'video');
+};
+
+window.switchVideo3DTab = function (tab) {
+  const panelPlayer = document.getElementById('video3dPanelPlayer');
+  const panelCanvas = document.getElementById('video3dPanelCanvas');
+  const btnVideo = document.getElementById('btnTabVideoPlayer');
+  const btnAnim = document.getElementById('btnTabAnim3D');
+
+  if (!panelPlayer || !panelCanvas) return;
+
+  if (tab === 'anim3d') {
+    panelPlayer.style.display = 'none';
+    panelCanvas.style.display = 'block';
+    if (btnVideo) { btnVideo.classList.remove('btn-primary'); btnVideo.classList.add('btn-secondary'); }
+    if (btnAnim) { btnAnim.classList.remove('btn-secondary'); btnAnim.classList.add('btn-primary'); }
+    startAnim3DLoop();
+  } else {
+    panelPlayer.style.display = 'block';
+    panelCanvas.style.display = 'none';
+    if (btnVideo) { btnVideo.classList.remove('btn-secondary'); btnVideo.classList.add('btn-primary'); }
+    if (btnAnim) { btnAnim.classList.remove('btn-primary'); btnAnim.classList.add('btn-secondary'); }
+  }
+};
+
+window.toggleVideo3DPlay = function () {
+  const videoEl = document.getElementById('video3dPlayer');
+  if (!videoEl || !videoEl.currentSrc) {
+    showToast('Belum Ada Video', 'Pilih file video 3D terlebih dahulu atau buka tab Simulasi Animasi 3D.', 'info');
+    return;
+  }
+  if (videoEl.paused) {
+    videoEl.play().catch(() => {});
+  } else {
+    videoEl.pause();
+  }
+};
+
+window.restartVideo3D = function () {
+  const videoEl = document.getElementById('video3dPlayer');
+  if (!videoEl || !videoEl.currentSrc) return;
+  videoEl.currentTime = 0;
+  videoEl.play().catch(() => {});
+};
+
+window.fullscreenVideo3D = function () {
+  const videoEl = document.getElementById('video3dPlayer');
+  if (!videoEl) return;
+  if (videoEl.requestFullscreen) videoEl.requestFullscreen();
+};
+
+window.changeVideo3DSpeed = function (rate) {
+  const videoEl = document.getElementById('video3dPlayer');
+  if (videoEl) videoEl.playbackRate = parseFloat(rate) || 1;
+};
+
+window.toggleAnim3DPlay = function () {
+  anim3dRunning = !anim3dRunning;
+  const btn = document.getElementById('btnAnim3DPlayPause');
+  if (btn) btn.textContent = anim3dRunning ? '⏸️ Jeda Animasi' : '▶️ Putar Animasi';
+  if (anim3dRunning) startAnim3DLoop();
+};
+
+window.resetAnim3DView = function () {
+  anim3dRotX = 0.35;
+  anim3dRotY = 0.55;
+  drawAnim3DFrame();
+};
+
+window.setAnim3DModel = function (model) {
+  anim3dModel = model;
+  const label = document.getElementById('anim3dModelLabel');
+  if (label) {
+    const names = {
+      building: 'Model: Gedung Utama PU 3D',
+      bridge: 'Model: Jembatan Kabel 3D',
+      cube: 'Model: Kubus Geometri SPBE'
+    };
+    label.textContent = names[model] || 'Model 3D';
+  }
+  drawAnim3DFrame();
+};
+
+window.setAnim3DSpeed = function (val) {
+  anim3dSpeed = parseFloat(val) || 0;
+};
+
+function setupAnim3DCanvasEvents() {
+  const canvas = document.getElementById('canvas3dAnim');
+  if (!canvas) return;
+
+  canvas.addEventListener('mousedown', (e) => {
+    anim3dDragging = true;
+    anim3dLastX = e.clientX;
+    anim3dLastY = e.clientY;
+  });
+  window.addEventListener('mouseup', () => {
+    anim3dDragging = false;
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!anim3dDragging) return;
+    const dx = e.clientX - anim3dLastX;
+    const dy = e.clientY - anim3dLastY;
+    anim3dLastX = e.clientX;
+    anim3dLastY = e.clientY;
+    anim3dRotY += dx * 0.01;
+    anim3dRotX += dy * 0.01;
+    drawAnim3DFrame();
+  });
+}
+
+function getAnim3DGeometry(model) {
+  if (model === 'bridge') {
+    const nodes = [
+      [-2.2, 0.2, -0.5], [2.2, 0.2, -0.5], [2.2, 0.2, 0.5], [-2.2, 0.2, 0.5],
+      [-0.9, -1.2, -0.45], [-0.9, 0.8, -0.45], [-0.9, -1.2, 0.45], [-0.9, 0.8, 0.45],
+      [0.9, -1.2, -0.45], [0.9, 0.8, -0.45], [0.9, -1.2, 0.45], [0.9, 0.8, 0.45]
+    ];
+    const edges = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [6, 7], [4, 6], [8, 9], [10, 11], [8, 10],
+      [4, 0], [4, 1], [6, 3], [6, 2],
+      [8, 0], [8, 1], [10, 3], [10, 2],
+      [4, 8], [6, 10]
+    ];
+    return { nodes, edges };
+  }
+  if (model === 'cube') {
+    const nodes = [
+      [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+      [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+      [0, -1.5, 0], [0, 1.5, 0]
+    ];
+    const edges = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7],
+      [8, 0], [8, 1], [8, 4], [8, 5],
+      [9, 2], [9, 3], [9, 6], [9, 7]
+    ];
+    return { nodes, edges };
+  }
+  // Default: Gedung Kementerian PU 3D (Tower + Podium)
+  const nodes = [
+    [-1.4, 0.4, -0.9], [1.4, 0.4, -0.9], [1.4, 1.0, -0.9], [-1.4, 1.0, -0.9],
+    [-1.4, 0.4, 0.9], [1.4, 0.4, 0.9], [1.4, 1.0, 0.9], [-1.4, 1.0, 0.9],
+    [-0.75, -1.25, -0.55], [0.75, -1.25, -0.55], [0.75, 0.4, -0.55], [-0.75, 0.4, -0.55],
+    [-0.75, -1.25, 0.55], [0.75, -1.25, 0.55], [0.75, 0.4, 0.55], [-0.75, 0.4, 0.55],
+    [0, -1.65, 0]
+  ];
+  const edges = [
+    [0, 1], [1, 2], [2, 3], [3, 0],
+    [4, 5], [5, 6], [6, 7], [7, 4],
+    [0, 4], [1, 5], [2, 6], [3, 7],
+    [8, 9], [9, 10], [10, 11], [11, 8],
+    [12, 13], [13, 14], [14, 15], [15, 12],
+    [8, 12], [9, 13], [10, 14], [11, 15],
+    [16, 8], [16, 9], [16, 12], [16, 13]
+  ];
+  return { nodes, edges };
+}
+
+function drawAnim3DFrame() {
+  const canvas = document.getElementById('canvas3dAnim');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Grid lantai 3D halus
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  for (let i = -5; i <= 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo(w / 2 + i * 70, h * 0.85);
+    ctx.lineTo(w / 2 + i * 30, h * 0.55);
+    ctx.stroke();
+  }
+
+  const { nodes, edges } = getAnim3DGeometry(anim3dModel);
+  const cosY = Math.cos(anim3dRotY);
+  const sinY = Math.sin(anim3dRotY);
+  const cosX = Math.cos(anim3dRotX);
+  const sinX = Math.sin(anim3dRotX);
+
+  const projected = nodes.map(([x, y, z]) => {
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
+    const y2 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+    const scale = 320 / (4.8 + z2);
+    return [w / 2 + x1 * scale, h / 2 + y2 * scale, z2];
+  });
+
+  ctx.lineWidth = 2.4;
+  edges.forEach(([a, b], idx) => {
+    const p1 = projected[a];
+    const p2 = projected[b];
+    ctx.strokeStyle = idx % 3 === 0 ? '#FABE2C' : '#60A5FA';
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.stroke();
+  });
+
+  projected.forEach(([px, py]) => {
+    ctx.fillStyle = '#FABE2C';
+    ctx.beginPath();
+    ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function startAnim3DLoop() {
+  if (anim3dFrameId) cancelAnimationFrame(anim3dFrameId);
+  function step() {
+    const panelCanvas = document.getElementById('video3dPanelCanvas');
+    if (panelCanvas && panelCanvas.style.display !== 'none') {
+      if (anim3dRunning && !anim3dDragging) {
+        anim3dRotY += 0.012 * anim3dSpeed;
+      }
+      drawAnim3DFrame();
+    }
+    if (anim3dRunning) {
+      anim3dFrameId = requestAnimationFrame(step);
+    }
+  }
+  anim3dFrameId = requestAnimationFrame(step);
+}
+
 

@@ -2942,3 +2942,98 @@ body {
 tbody tr {
   transition: background-color 0.15s ease;
 }
+
+/* ================= Halaman Video & Animasi 3D ================= */
+.video3d-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.video3d-stage {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  background: linear-gradient(135deg, #0D2B54 0%, #153E75 55%, #0F172A 100%);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video3d-element {
+  width: 100%;
+  max-height: 480px;
+  display: block;
+  background: #000000;
+}
+
+.video3d-empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  background: radial-gradient(circle at center, rgba(21, 62, 117, 0.92), rgba(13, 43, 84, 0.97));
+  z-index: 2;
+}
+
+.video3d-controls-bar {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.video3d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: radial-gradient(circle at 50% 35%, #1E3A8A 0%, #0D2B54 55%, #09152B 100%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+#canvas3dAnim {
+  width: 100%;
+  height: 440px;
+  display: block;
+  cursor: grab;
+}
+
+#canvas3dAnim:active {
+  cursor: grabbing;
+}
+
+.video3d-canvas-overlay {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  pointer-events: none;
+  font-size: 0.78rem;
+  color: #E2E8F0;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(4px);
+}

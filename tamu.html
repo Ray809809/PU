@@ -671,7 +671,8 @@
     </footer>
   </div>
 
-  <script src="app.js?v=13.0"></script>
+  <script src="agenda-seed.js?v=1.0"></script>
+  <script src="app.js?v=13.2"></script>
   <script>
     // Live Clock Realtime di Header Portal Tamu (Format: Hari, DD MMMM YYYY • HH:mm:ss WIB)
     function updateTamuClock() {
@@ -1194,7 +1195,8 @@
       const chkSuratEl = document.getElementById('chkAdaSuratLaporan');
       const adaSurat = chkSuratEl ? chkSuratEl.checked : false;
 
-      const ticket = 'PU-LAP-' + Math.floor(1000 + Math.random() * 9000);
+      const nextUrut = (typeof Storage !== 'undefined' && Storage.getNextAgendaUrut) ? Storage.getNextAgendaUrut() : 1617;
+      const ticket = 'PU-' + nextUrut;
       activeTicketSubmitted = ticket;
       const d = new Date();
       const pad = (n) => String(n).padStart(2, '0');
