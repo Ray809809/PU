@@ -7,7 +7,7 @@
   <meta name="description" content="Sistem Informasi Pengelolaan Identitas dan Manajemen Pengguna Tahap 2 (Super Admin, Bidang, Sakres) - PU
   Pekerjaan Umum.">
   <title>Portal Pengguna - PU Pekerjaan Umum (Tahap 2)</title>
-  <link rel="stylesheet" href="style.css?v=12.0">
+  <link rel="stylesheet" href="style.css?v=12.1">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%230F294A%22 rx=%2210%22/><text y=%2268%22 x=%2250%22 text-anchor=%22middle%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23FABE2C%22>PU</text></svg>">
 </head>
@@ -552,21 +552,6 @@
                     <span>Buku Agenda Surat</span>
                   </div>
                   <span class="menu-badge menu-badge-gold">Realtime</span>
-                </button>
-
-                <!-- Menu: Pemutar Video & Animasi 3D -->
-                <button type="button" class="sidebar-menu-btn" data-page="pageVideo3D" data-rail-label="VIDEO 3D"
-                  id="navMenuVideo3D">
-                  <div class="sidebar-menu-left">
-                    <span class="menu-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-                      </svg>
-                    </span>
-                    <span>Video &amp; Animasi 3D</span>
-                  </div>
-                  <span class="menu-badge menu-badge-gold">3D</span>
                 </button>
 
                 <!-- Menu Khusus Super Admin: Laporan Lupa Password Akun Pegawai -->
@@ -1410,6 +1395,22 @@
 
             <!-- HALAMAN 6: REGULASI & SOP KEPEGAWAIAN -->
             <div class="tab-page-content" id="pageRegulations">
+              <!-- Animasi 3D Interaktif Alur SOP Pelayanan PU -->
+              <div class="panel-table" style="padding:0; overflow:hidden; border-radius:18px; border:1px solid #CBD5E1; margin-bottom:1.5rem; background:#EEF3FA;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1.25rem; background:#0D2B54; color:#FFFFFF;">
+                  <div style="display:flex; align-items:center; gap:0.6rem;">
+                    <span style="background:#FABE2C; color:#0D2B54; font-weight:800; font-size:0.7rem; padding:0.2rem 0.55rem; border-radius:999px;">3D INTERAKTIF</span>
+                    <span style="font-weight:700; font-size:0.9rem;">Simulasi Alur SOP Pelayanan Kementerian PU</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <span style="font-size:0.75rem; color:#CBD5E1;">Scroll ke bawah untuk pedoman &amp; regulasi SOP &darr;</span>
+                    <a href="sop-animasi.html" target="_blank" class="btn-secondary btn-sm" style="text-decoration:none; background:rgba(255,255,255,0.12); color:#FFFFFF; border-color:rgba(255,255,255,0.25);">Layar Penuh &nearr;</a>
+                  </div>
+                </div>
+                <iframe id="sopAnimIframe" data-src="sop-animasi.html?embed=1" title="Animasi 3D SOP Pelayanan PU"
+                  style="width:100%; height:620px; border:none; display:block;"></iframe>
+              </div>
+
               <div class="panel-table" style="padding:1.75rem;">
                 <div class="panel-title" style="margin-bottom:1.5rem;">
                   <h2>Regulasi &amp; Standar Operasional Prosedur (SOP) PU</h2>
@@ -1457,32 +1458,6 @@
                     <div class="regulation-footer">
                       <span>Kategori: Prosedur Operasional</span>
                       <span class="badge-role badge-role-pic">Pedoman</span>
-                    </div>
-                  </div>
-
-                  <!-- Regulasi 4: Pilihan Video & Animasi 3D SOP -->
-                  <div class="regulation-card" style="border:1.5px solid #3B82F6; background:#F8FAFC;">
-                    <div class="regulation-badge" style="background:#FEF3C7; color:#92400E;">Media Visual 3D</div>
-                    <div class="regulation-title">Video &amp; Animasi 3D Panduan SOP</div>
-                    <div class="regulation-desc">
-                      Putar file video animasi 3D yang sudah Anda buat atau lihat simulasi visualisasi 3D alur kerja
-                      &amp; infrastruktur PU.
-                    </div>
-                    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.75rem;">
-                      <a href="sop-animasi.html" target="_blank" class="btn-primary btn-sm"
-                        style="text-decoration:none;">
-                        🎬 Putar Video Animasi SOP
-                      </a>
-                      <button type="button" class="btn-secondary btn-sm" onclick="openSopVideo3D('anim3d')">
-                        🧊 Simulasi 3D
-                      </button>
-                      <label for="video3dFileInput" class="btn-secondary btn-sm" style="cursor:pointer;">
-                        📂 Pilih File MP4
-                      </label>
-                    </div>
-                    <div class="regulation-footer" style="margin-top:0.75rem;">
-                      <span>Kategori: Panduan Visual 3D</span>
-                      <span class="badge-role badge-role-super">Interaktif</span>
                     </div>
                   </div>
                 </div>
@@ -1750,128 +1725,7 @@
               </div>
             </div>
 
-            <!-- HALAMAN: PEMUTAR VIDEO & ANIMASI 3D -->
-            <div class="tab-page-content" id="pageVideo3D">
-              <div class="panel-table" style="padding:1.75rem;">
-                <div class="panel-title"
-                  style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
-                  <div>
-                    <h2 style="display:flex; align-items:center; gap:0.5rem;">
-                      <span>🎬</span> Galeri Video &amp; Animasi 3D Portal PU
-                    </h2>
-                    <p>Putar file video animasi 3D (MP4/WebM) atau jelajahi simulasi animasi 3D interaktif infrastruktur
-                      PU.</p>
-                  </div>
-                  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                    <label for="video3dFileInput" class="btn-primary btn-sm"
-                      style="cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">
-                      <span>📂 Pilih File Video 3D</span>
-                    </label>
-                    <input type="file" id="video3dFileInput" accept="video/*" style="display:none;">
-                  </div>
-                </div>
-
-                <!-- Sub-tab Pemutar Video vs Animasi 3D Interaktif -->
-                <div class="video3d-tabs">
-                  <button type="button" class="btn-sm btn-primary" id="btnTabVideoPlayer"
-                    onclick="switchVideo3DTab('video')">
-                    🎥 Pemutar Video 3D
-                  </button>
-                  <button type="button" class="btn-sm btn-secondary" id="btnTabAnim3D"
-                    onclick="switchVideo3DTab('anim3d')">
-                    🧊 Simulasi Animasi 3D Interaktif
-                  </button>
-                </div>
-
-                <!-- PANEL 1: PEMUTAR VIDEO -->
-                <div id="video3dPanelPlayer" class="video3d-panel">
-                  <div class="video3d-stage">
-                    <video id="video3dPlayer" class="video3d-element" controls playsinline loop>
-                      <source src="video-3d.mp4" type="video/mp4">
-                      Browser Anda tidak mendukung pemutar video HTML5.
-                    </video>
-                    <div id="video3dEmptyState" class="video3d-empty-state">
-                      <div style="font-size:2.5rem; margin-bottom:0.5rem;">🎞️</div>
-                      <div style="font-weight:700; font-size:1.05rem; color:#FFFFFF; margin-bottom:0.35rem;">Belum Ada
-                        File Video 3D yang Dimuat</div>
-                      <p style="font-size:0.85rem; color:#CBD5E1; max-width:460px; margin:0 auto 1rem;">
-                        Klik tombol <strong>"Pilih File Video 3D"</strong> di atas untuk memutar file video
-                        (<code>.mp4</code>, <code>.webm</code>, <code>.mov</code>) dari komputer Anda, atau letakkan
-                        file bernama <code>video-3d.mp4</code> di folder proyek.
-                      </p>
-                      <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
-                        <label for="video3dFileInput" class="btn-primary btn-sm" style="cursor:pointer;">
-                          📂 Buka File Video Sekarang
-                        </label>
-                        <button type="button" class="btn-secondary btn-sm" onclick="switchVideo3DTab('anim3d')">
-                          🧊 Lihat Animasi 3D Bawaan
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="video3d-controls-bar">
-                    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                      <button type="button" class="btn-secondary btn-sm" id="btnVideoPlayPause"
-                        onclick="toggleVideo3DPlay()">▶️ Putar / Jeda</button>
-                      <button type="button" class="btn-secondary btn-sm" onclick="restartVideo3D()">⏮️ Ulangi</button>
-                      <button type="button" class="btn-secondary btn-sm" onclick="fullscreenVideo3D()">⛶ Layar
-                        Penuh</button>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
-                      <label for="video3dSpeed"
-                        style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">Kecepatan:</label>
-                      <select id="video3dSpeed" class="form-control"
-                        style="width:auto; padding:0.3rem 0.6rem; font-size:0.82rem;"
-                        onchange="changeVideo3DSpeed(this.value)">
-                        <option value="0.5">0.5x</option>
-                        <option value="1" selected>1x (Normal)</option>
-                        <option value="1.5">1.5x</option>
-                        <option value="2">2x</option>
-                      </select>
-                      <span id="video3dFileName" style="font-size:0.8rem; color:var(--text-muted);">Sumber:
-                        video-3d.mp4</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- PANEL 2: SIMULASI ANIMASI 3D INTERAKTIF -->
-                <div id="video3dPanelCanvas" class="video3d-panel" style="display:none;">
-                  <div class="video3d-canvas-wrap">
-                    <canvas id="canvas3dAnim" width="900" height="440"></canvas>
-                    <div class="video3d-canvas-overlay">
-                      <span id="anim3dModelLabel">Model: Gedung Utama PU 3D</span>
-                      <span>Seret dengan mouse untuk memutar sudut pandang</span>
-                    </div>
-                  </div>
-
-                  <div class="video3d-controls-bar">
-                    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                      <button type="button" class="btn-primary btn-sm" id="btnAnim3DPlayPause"
-                        onclick="toggleAnim3DPlay()">⏸️ Jeda Animasi</button>
-                      <button type="button" class="btn-secondary btn-sm" onclick="resetAnim3DView()">🔄 Reset
-                        Sudut</button>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
-                      <label for="anim3dModelSelect"
-                        style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">Objek 3D:</label>
-                      <select id="anim3dModelSelect" class="form-control"
-                        style="width:auto; padding:0.3rem 0.6rem; font-size:0.82rem;"
-                        onchange="setAnim3DModel(this.value)">
-                        <option value="building">🏢 Gedung Kementerian PU</option>
-                        <option value="bridge">🌉 Jembatan Kabel 3D</option>
-                        <option value="cube">🧊 Kubus Geometri SPBE</option>
-                      </select>
-                      <label for="anim3dSpeedRange"
-                        style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">Rotasi:</label>
-                      <input type="range" id="anim3dSpeedRange" min="0" max="3" step="0.2" value="1"
-                        oninput="setAnim3DSpeed(this.value)" style="width:90px;">
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
+            <!-- HALAMAN: PROFIL AKUN SAYA -->
 
           </div>
 
@@ -2398,7 +2252,7 @@
   </div>
 
   <script src="agenda-seed.js?v=1.0"></script>
-  <script src="app.js?v=13.2"></script>
+  <script src="app.js?v=13.3"></script>
 </body>
 
 </html>

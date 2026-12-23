@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PELAYANAN INFORMASI CIMANCIS (PIC) - Portal Pengaduan &amp; Laporan Tamu</title>
+  <link rel="stylesheet" href="style.css?v=11.0">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%230F294A%22 rx=%2210%22/><text y=%2268%22 x=%2250%22 text-anchor=%22middle%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23FABE2C%22>PU</text></svg>">
+  <style>
+    .tamu-hero {
+      background: linear-gradient(135deg, #153E75 0%, #1D4ED8 100%);
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+      border-left: 6px solid #FABE2C;
+      box-shadow: 0 4px 16px rgba(21, 62, 117, 0.16);
+    }
+    /* Efek Kilauan Mewah pada Logo PU */
+    .logo-shine-wrapper {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      border-radius: 8px;
+      line-height: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .logo-shine-wrapper::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.75) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(25deg);
+      animation: logoShineEffect 3.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes logoShineEffect {
+      0% {
+        left: -70%;
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      35% {
+        left: 140%;
+        opacity: 0;
+      }
+      100% {
+        left: 140%;
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-wrapper">
+    <!-- Header Resmi Khusus Laporan Tamu -->
+    <header class="pu-topbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <div class="logo-shine-wrapper">
+          <img src="logo-pu.webp" alt="Logo PU" class="pu-logo-img" style="width:42px; height:42px; object-fit:contain; border-radius:8px; display:block;">
+        </div>
+        <div class="pu-brand-text">
+          <span class="pu-brand-title">PELAYANAN INFORMASI CIMANCIS (PIC)</span>
+          <span class="pu-brand-sub">Portal Pengaduan &amp; Laporan Tamu</span>
+        </div>
+      </div>
+
+      <!-- Jam & Tanggal Realtime Kedinasan -->
+      <div style="display:flex; align-items:center; gap:0.5rem; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); padding:0.4rem 0.85rem; border-radius:30px; color:#fff; font-size:0.8rem; font-weight:700;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FABE2C" stroke-width="2.5" style="width:16px; height:16px;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span id="tamuRealtimeClock" style="letter-spacing:0.3px;">Memuat waktu realtime...</span>
+      </div>
+    </header>
+
+    <main class="main-wrapper" style="max-width: 880px; margin: 1.25rem auto; width: 100%; padding: 0.75rem;">
+      <div class="tamu-hero">
+        <span class="badge-role" style="background:#FABE2C; color:#0F294A; font-weight:800; font-size:0.75rem;">PORTAL
+          LAPORAN RESMI</span>
+        <h1 style="font-size:1.5rem; font-weight:800; margin:0.4rem 0 0.3rem;">Portal Pengaduan &amp; Surat Balasan Tamu
+        </h1>
+        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">
+          Sampaikan laporan infrastruktur ke PU Pekerjaan Umum, pantau posisi surat disposisi dinas, dan unduh
+          Surat Balasan Resmi Sakres berbarcode PDF.
+        </p>
+
+        <!-- Tombol Bantuan Hubungi Petugas via WhatsApp Resmi -->
+        <div style="margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <a href="https://wa.me/628111930158?text=Halo%20Admin%20PU,%20saya%20ingin%20berkonsultasi%20mengenai%20laporan%20pengaduan%20infrastruktur."
+            target="_blank"
+            style="background:#25D366; color:#fff; text-decoration:none; padding:0.45rem 1rem; border-radius:6px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:0.4rem; box-shadow:0 2px 6px rgba(37,211,102,0.3);">
+            <span>💬</span> Hubungi Petugas via WhatsApp (0811-193-0158)
+          </a>
+          <span style="font-size:0.75rem; color:#E2E8F0;">Layanan Terhubung WhatsApp PUSDATIN PU</span>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Khusus Tamu: Buat Laporan vs Cek Surat Balasan Sakres -->
+      <div class="public-tabs-nav" style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+        <button type="button" class="public-tab-btn active" id="tabBtnKirimLaporan"
+          onclick="switchPortalTamuTab('form')">
+          ✍️ Kirim Laporan / Pengaduan
+        </button>
+        <button type="button" class="public-tab-btn" id="tabBtnCekSurat" onclick="switchPortalTamuTab('cek')"
+          style="background:#EDE9FE; color:#5B21B6; font-weight:700;">
+          📬 Cek Surat Balasan Sakres (QR PDF)
+        </button>
+      </div>
+
+      <!-- KONTEN 1: FORMULIR LAPORAN TAMU -->
+      <div id="contentTamuForm" class="public-form-card">
+        <div class="public-form-intro">
+          <h3>Formulir Laporan &amp; Pengaduan Publik</h3>
+          <p>Laporan yang Anda kirim akan langsung masuk ke <strong>Kotak Masuk Laporan Admin PU</strong> untuk
+            diverifikasi dan ditindaklanjuti.</p>
+        </div>
+
+        <form id="formBukuTamu">
+
+          <!-- KELOMPOK 1: DATA IDENTITAS PEMOHON SESUAI FORM PU RESMI -->
+          <div
+            style="background:#ffffff; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; margin-bottom:1.25rem; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+            <div
+              style="font-size:0.88rem; font-weight:800; color:#0F294A; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:1rem; display:flex; align-items:center; gap:0.4rem; border-bottom:2px solid #E2E8F0; padding-bottom:0.5rem;">
+              <span>👤</span> 1. Identitas Pemohon / Pelapor
+            </div>
+
+            <!-- Nama -->
+            <div class="form-field" style="margin-bottom:1rem;">
+              <label class="field-label" for="tamuNama" style="font-weight:700;">Nama <span
+                  style="color:#DC2626;">*</span></label>
+              <input type="text" id="tamuNama" class="form-control" placeholder="Jawaban Anda" required
+                style="font-size:0.95rem; padding:0.65rem 0.85rem;">
+            </div>
+
+            <!-- Handphone & Email -->
+            <div class="form-row-2">
+              <div class="form-field">
+                <label class="field-label" for="tamuHp" style="font-weight:700;">Handphone <span
+                    style="color:#DC2626;">*</span></label>
+                <input type="tel" id="tamuHp" class="form-control" placeholder="Jawaban Anda (Contoh: 08123456789)"
+                  required style="font-size:0.95rem; padding:0.65rem 0.85rem;">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="tamuEmail" style="font-weight:700;">Email <span
+                    style="color:#DC2626;">*</span></label>
+                <input type="email" id="tamuEmail" class="form-control" placeholder="Jawaban Anda (email@domain.com)"
+                  required style="font-size:0.95rem; padding:0.65rem 0.85rem;">
+              </div>
+            </div>
+
+            <!-- JENIS KELAMIN (Radio Cards persis di screenshot) -->
+            <div class="form-field" style="margin-top:0.75rem; margin-bottom:1rem;">
+              <label class="field-label" style="font-weight:700;">JENIS KELAMIN <span
+                  style="color:#DC2626;">*</span></label>
+              <div
+                style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.4rem; background:#F8FAFC; padding:0.85rem 1rem; border-radius:8px; border:1px solid #E2E8F0;">
+                <label
+                  style="display:inline-flex; align-items:center; gap:0.6rem; font-size:0.95rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuGender" value="Laki-Laki"
+                    style="width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Laki-Laki</span>
+                </label>
+                <label
+                  style="display:inline-flex; align-items:center; gap:0.6rem; font-size:0.95rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuGender" value="Perempuan"
+                    style="width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Perempuan</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Asal Instansi -->
+            <div class="form-field" style="margin-bottom:1rem;">
+              <label class="field-label" for="tamuInstansi" style="font-weight:700;">Asal Instansi <span
+                  style="color:#DC2626;">*</span></label>
+              <input type="text" id="tamuInstansi" class="form-control"
+                placeholder="Jawaban Anda (Contoh: Warga Kab. Cirebon / PT. Mitra Mandiri)" required
+                style="font-size:0.95rem; padding:0.65rem 0.85rem;">
+            </div>
+
+            <!-- KATEGORI PEMOHON (Radio pilihan lengkap persis di screenshot) -->
+            <div class="form-field" style="margin-top:0.75rem;">
+              <label class="field-label" style="font-weight:700;">KATEGORI PEMOHON <span
+                  style="color:#DC2626;">*</span></label>
+              <div
+                style="display:flex; flex-direction:column; gap:0.65rem; margin-top:0.4rem; background:#F8FAFC; padding:0.85rem 1rem; border-radius:8px; border:1px solid #E2E8F0;">
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuKategoriPemohon"
+                    value="Pemerintah Pusat/ Daerah/ Desa dan Legislatif, Yudikatif"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Pemerintah Pusat/ Daerah/ Desa dan Legislatif, Yudikatif</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuKategoriPemohon" value="BUMN, BUMD, BUMDes, Swasta"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>BUMN, BUMD, BUMDes, Swasta</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuKategoriPemohon"
+                    value="Perguruan Tinggi, Mahasiswa dan Masyarakat/ Umum"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Perguruan Tinggi, Mahasiswa dan Masyarakat/ Umum</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuKategoriPemohon" value="Lembaga Kemasyarakatan dan Media"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Lembaga Kemasyarakatan dan Media</span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- KELOMPOK 2: PERIHAL, JENIS LAYANAN & URAIAN LAPORAN -->
+          <div
+            style="background:#ffffff; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; margin-bottom:1.25rem; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+            <div
+              style="font-size:0.88rem; font-weight:800; color:#0F294A; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:1rem; display:flex; align-items:center; gap:0.4rem; border-bottom:2px solid #E2E8F0; padding-bottom:0.5rem;">
+              <span>📋</span> 2. Rincian Laporan / Pengaduan
+            </div>
+
+            <!-- PERIHAL (Sesuai screenshot) -->
+            <div class="form-field" style="margin-bottom:1rem;">
+              <label class="field-label" for="tamuKeperluan" style="font-weight:700;">PERIHAL <span
+                  style="color:#DC2626;">*</span></label>
+              <input type="text" id="tamuKeperluan" class="form-control" placeholder="Jawaban Anda" required
+                style="font-size:0.95rem; padding:0.65rem 0.85rem;">
+            </div>
+
+            <!-- Pilihan Ada Lokasi Kejadian (Ya / Tidak) -->
+            <div class="form-field" style="margin-bottom:1rem;">
+              <label class="field-label" style="font-weight:700;">Apakah ada Lokasi Kejadian / Obyek Infrastruktur
+                spesifik? <span style="color:#DC2626;">*</span></label>
+              <div
+                style="display:flex; gap:1.25rem; margin-top:0.4rem; background:#F8FAFC; padding:0.65rem 0.85rem; border-radius:8px; border:1px solid #E2E8F0;">
+                <label
+                  style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.92rem; cursor:pointer; color:#0F294A; font-weight:700;">
+                  <input type="radio" name="opsiAdaLokasi" value="ya" onchange="toggleInputLokasi(this.value)"
+                    style="width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Ya, ada lokasi spesifik</span>
+                </label>
+                <label
+                  style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.92rem; cursor:pointer; color:#334155; font-weight:600;">
+                  <input type="radio" name="opsiAdaLokasi" value="tidak" checked
+                    onchange="toggleInputLokasi(this.value)" style="width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Tidak ada / Tidak relevan</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Kolom Isi Lokasi Kejadian (Hanya muncul jika pilih "Ya") -->
+            <div class="form-field" id="boxInputLokasi"
+              style="display:none; margin-bottom:1rem; animation:fadeIn 0.2s ease;">
+              <label class="field-label" for="tamuLokasi" style="font-weight:700; color:#153E75;">Rincian Lokasi
+                Kejadian / Obyek Infrastruktur <span style="color:#DC2626;">*</span></label>
+              <input type="text" id="tamuLokasi" class="form-control"
+                placeholder="Contoh: Ruas Jalan Nasional Pantura KM 48 / Jembatan Kali Kuto"
+                style="font-size:0.95rem; padding:0.65rem 0.85rem;">
+            </div>
+
+            <!-- JENIS LAYANAN (Radio pilihan lengkap persis di screenshot) -->
+            <div class="form-field" style="margin-bottom:1rem;">
+              <label class="field-label" style="font-weight:700;">JENIS LAYANAN <span
+                  style="color:#DC2626;">*</span></label>
+              <div
+                style="display:flex; flex-direction:column; gap:0.65rem; margin-top:0.4rem; background:#F8FAFC; padding:0.85rem 1rem; border-radius:8px; border:1px solid #E2E8F0;">
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuJenisLayananRadio" value="Layanan Permohonan Data dan Informasi"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Layanan Permohonan Data dan Informasi</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuJenisLayananRadio" value="Layanan Pengaduan"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Layanan Pengaduan</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuJenisLayananRadio" value="Layanan Penegasan Aset BMN"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Layanan Penegasan Aset BMN</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuJenisLayananRadio" value="Layanan Permohonan Normalisasi/Bantuan Alat Berat"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Layanan Permohonan Normalisasi/Bantuan Alat Berat</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuJenisLayananRadio" value="Layanan Umum dan Lainnya"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Layanan Umum dan Lainnya</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuJenisLayananRadio" value="Layanan Rekomendasi Teknis dan Perizinan"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Layanan Rekomendasi Teknis dan Perizinan</span>
+                </label>
+                <label
+                  style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.92rem; cursor:pointer; color:#334155;">
+                  <input type="radio" name="tamuJenisLayananRadio" value="Layanan Penanggulangan Banjir dan Bencana"
+                    style="margin-top:3px; width:18px; height:18px; accent-color:#0F294A;">
+                  <span>Layanan Penanggulangan Banjir dan Bencana</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Uraian Deskripsi Lengkap -->
+            <div class="form-field">
+              <label class="field-label" for="tamuRincian" style="font-weight:700;">Uraian / Deskripsi Lengkap Laporan
+                <span style="color:#DC2626;">*</span></label>
+              <textarea id="tamuRincian" class="form-control" rows="4"
+                placeholder="Jelaskan secara rinci kronologi, kondisi kerusakan, dampak ke warga, atau rincian permohonan Anda..."
+                required style="font-size:0.95rem;"></textarea>
+            </div>
+
+          </div>
+
+          <!-- KELOMPOK 3: OPSI SURAT LAPORAN RESMI (HANYA 1 CHECKBOX PRAKTIS) -->
+          <div
+            style="background:#ffffff; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+            <label class="field-label" style="font-size:0.95rem; line-height:1.5; color:#1E293B; font-weight:800; display:block; margin-bottom:0.35rem;">
+              Apakah Anda Menyertakan Berkas / Surat Resmi dalam Laporan Ini?
+            </label>
+            <p style="font-size:0.82rem; color:#64748B; margin:0 0 0.85rem 0;">
+              Jika tidak ada surat, lewati saja pilihan ini. Jika membawa/melampirkan surat dinas, silakan centang kotak di bawah.
+            </p>
+            
+            <div
+              style="background:#F8FAFC; padding:0.9rem 1.1rem; border-radius:8px; border:1.5px solid #E2E8F0; transition:all 0.2s ease;">
+              <label
+                style="display:inline-flex; align-items:center; gap:0.75rem; font-size:0.95rem; cursor:pointer; color:#0F294A; font-weight:700; user-select:none;">
+                <input type="checkbox" id="chkAdaSuratLaporan"
+                  onchange="toggleCheckboxSurat(this.checked)" style="width:20px; height:20px; accent-color:#0F294A; cursor:pointer;">
+                <span>Ya, Ada Berkas / Surat Laporan (Buka Formulir Lembar Surat Masuk)</span>
+              </label>
+            </div>
+
+            <!-- FORMULIR INPUT TAMBAHAN: DATA SURAT MASUK (SESUAI GAMBAR FOTO) -->
+            <div id="sectionFormInputSurat"
+              style="margin-top:1.25rem; background:#EFF6FF; border:2px solid #3B82F6; border-radius:10px; padding:1.25rem; animation:fadeIn 0.2s ease;">
+              <div
+                style="font-size:0.88rem; font-weight:800; color:#1E3A8A; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:1rem; display:flex; align-items:center; gap:0.4rem; border-bottom:1.5px solid #BFDBFE; padding-bottom:0.5rem;">
+                <span>📑</span> Formulir Data Surat Masuk (Sesuai Berkas Kedinasan)
+              </div>
+
+              <!-- Baris 1: Tanggal Surat Masuk (Otomatis Hari Ini, Masih Bisa Diubah jika Perlu) -->
+              <input type="hidden" id="inputTglDiterima">
+              <div class="form-field" style="margin-bottom:0.75rem;">
+                <label class="field-label" for="inputTglSurat" style="font-weight:700; color:#1E3A8A;">TANGGAL SURAT
+                  MASUK
+                  <span style="color:#DC2626;">*</span></label>
+                <input type="date" id="inputTglSurat" class="form-control"
+                  style="font-size:0.92rem; background:#fff; font-weight:600; color:#0F294A;">
+                <div style="font-size:0.72rem; color:#64748B; margin-top:0.25rem;">Otomatis terisi tanggal hari ini saat
+                  formulir dibuka.</div>
+              </div>
+
+              <!-- Baris 2: Nomor Surat & Pengirim -->
+              <div class="form-row-2" style="margin-top:0.75rem;">
+                <div class="form-field">
+                  <label class="field-label" for="inputNoSuratPengirim" style="font-weight:700; color:#1E3A8A;">NO SURAT
+                    (Nomor dari Berkas Pengirim) <span style="color:#DC2626;">*</span></label>
+                  <input type="text" id="inputNoSuratPengirim" class="form-control"
+                    placeholder="Contoh: 005/PU-PEMDA/X/2026 atau Nomor Berkas Anda"
+                    style="font-size:0.92rem; background:#fff; font-family:monospace; font-weight:700;">
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="inputPengirimSuratSpesifik"
+                    style="font-weight:700; color:#1E3A8A;">PENGIRIM (Nama Instansi / Pejabat Pengirim) <span
+                      style="color:#DC2626;">*</span></label>
+                  <input type="text" id="inputPengirimSuratSpesifik" class="form-control"
+                    placeholder="Contoh: Kepala Dinas Bina Marga Prov / PT. Mitra"
+                    style="font-size:0.92rem; background:#fff;">
+                </div>
+              </div>
+
+              <!-- Baris 3: Perihal Surat -->
+              <div class="form-field" style="margin-top:0.75rem;">
+                <label class="field-label" for="inputPerihalSuratSpesifik"
+                  style="font-weight:700; color:#1E3A8A;">PERIHAL (Perihal Resmi Dokumen Surat) <span
+                    style="color:#DC2626;">*</span></label>
+                <input type="text" id="inputPerihalSuratSpesifik" class="form-control"
+                  placeholder="Contoh: Permohonan Bantuan Perbaikan Jembatan Gantung"
+                  style="font-size:0.92rem; background:#fff;">
+              </div>
+
+              <!-- Baris 4: Metode Pengiriman & Kontak Pengirim -->
+              <div class="form-row-2" style="margin-top:0.75rem;">
+                <div class="form-field">
+                  <label class="field-label" for="inputMasukVia" style="font-weight:700; color:#1E3A8A;">METODE
+                    PENGIRIMAN <span style="color:#DC2626;">*</span></label>
+                  <select id="inputMasukVia" class="form-control" onchange="toggleUploadBerkasSurat(this.value)"
+                    style="font-size:0.92rem; background:#fff; font-weight:600;">
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="inputKontakPengirimSurat"
+                    style="font-weight:700; color:#1E3A8A;">Kontak/Email Pengirim Surat <span
+                      style="color:#DC2626;">*</span></label>
+                  <input type="text" id="inputKontakPengirimSurat" class="form-control"
+                    placeholder="Contoh: 08123456789 / persuratan@instansi.go.id"
+                    style="font-size:0.92rem; background:#fff;">
+                </div>
+              </div>
+
+              <!-- Baris 5: Opsi Apakah Ingin Mengunggah Berkas Digital (Ya / Tidak) -->
+              <div id="wrapperOpsiUploadSurat"
+                style="margin-top:0.85rem; background:#ffffff; border:1px solid #CBD5E1; border-radius:8px; padding:0.85rem 1rem;">
+                <label class="field-label" style="font-weight:700; color:#1E3A8A; font-size:0.88rem;">
+                  Apakah Anda Ingin Mengunggah Berkas Digital Surat? <span style="color:#DC2626;">*</span>
+                </label>
+                <div style="display:flex; gap:1.25rem; margin-top:0.35rem;">
+                  <label
+                    style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.9rem; cursor:pointer; color:#0F294A; font-weight:700;">
+                    <input type="radio" name="opsiMauUploadBerkas" value="ya"
+                      onchange="toggleBoxUploadBerkas(this.value)"
+                      style="width:17px; height:17px; accent-color:#0F294A;">
+                    <span>Ya, Unggah Berkas</span>
+                  </label>
+                  <label
+                    style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.9rem; cursor:pointer; color:#475569; font-weight:600;">
+                    <input type="radio" name="opsiMauUploadBerkas" value="tidak" checked
+                      onchange="toggleBoxUploadBerkas(this.value)"
+                      style="width:17px; height:17px; accent-color:#0F294A;">
+                    <span>Tidak Perlu Unggah</span>
+                  </label>
+                </div>
+
+                <!-- Box Input File (Hanya muncul jika memilih "Ya") -->
+                <div id="sectionUploadBerkasTamu"
+                  style="display:none; margin-top:0.75rem; background:#EFF6FF; border:1.5px dashed #3B82F6; padding:0.85rem; border-radius:8px; animation:fadeIn 0.2s ease;">
+                  <label class="field-label" for="inputUploadSuratBerkas"
+                    style="font-weight:700; color:#1E3A8A; display:flex; align-items:center; gap:0.4rem;">
+                    <span>📎</span> Pilih Berkas Dokumen Surat (PDF / JPG / PNG)
+                  </label>
+                  <input type="file" id="inputUploadSuratBerkas" accept=".pdf,.jpg,.jpeg,.png" class="form-control"
+                    onchange="handleFileTamuChange(this)"
+                    style="font-size:0.88rem; background:#fff; border:1px solid #CBD5E1; padding:0.45rem;">
+                  <div id="fileUploadTamuInfo"
+                    style="display:none; font-size:0.78rem; color:#059669; font-weight:700; margin-top:0.35rem;">
+                    ✓ Berkas terpilih: <span id="fileNameTamuDisplay"></span>
+                  </div>
+                  <span style="font-size:0.72rem; color:#64748B; display:block; margin-top:0.25rem;">
+                    Unggah hasil scan surat dinas atau foto surat resmi Anda untuk mempermudah verifikasi.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <button type="submit" id="btnSubmitLaporanTamu" class="btn-primary"
+            style="padding:1rem 2rem; font-size:1.05rem; width:100%; font-weight:800; background:linear-gradient(135deg, #0F294A 0%, #1E3A8A 100%); border:none; border-radius:10px; box-shadow:0 4px 14px rgba(15,41,74,0.3); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+            <span id="btnSubmitTeks">🚀 Kirim Berkas Surat &amp; Cetak Tanda Terima &rarr;</span>
+          </button>
+        </form>
+
+        <!-- Pop-Up Modal Konfirmasi: LAPORAN TERKIRIM + LEMBAR RESI SURAT MASUK TAMU -->
+        <div id="modalLaporanTerkirim"
+          style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.8); z-index:99999; backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:1rem; overflow-y:auto;">
+          <div
+            style="background:#ffffff; border-radius:16px; max-width:680px; width:100%; box-shadow:0 25px 50px -12px rgba(0,0,0,0.45); overflow:hidden; border:2px solid #059669; margin:auto;">
+
+            <!-- Header Modal Pop-up -->
+            <div
+              style="background:linear-gradient(135deg, #059669 0%, #065F46 100%); color:#ffffff; padding:1.25rem 1.5rem; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <div
+                  style="width:42px; height:42px; background:rgba(255,255,255,0.2); border:2px solid #fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.4rem;">
+                  ✓
+                </div>
+                <div>
+                  <h3 style="margin:0; font-size:1.3rem; font-weight:900; color:#fff; letter-spacing:0.5px;">LAPORAN
+                    BERHASIL TERKIRIM!</h3>
+                  <p style="margin:2px 0 0 0; font-size:0.8rem; color:#D1FAE5;">Tercatat Resmi di Buku Registrasi Masuk
+                    PU</p>
+                </div>
+              </div>
+              <button type="button" onclick="tutupModalLaporanTerkirim()"
+                style="background:transparent; border:none; color:#fff; font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+            </div>
+
+            <!-- Body Modal Pop-up -->
+            <div style="padding:1.5rem;">
+
+              <!-- Nomor Tiket Prominen -->
+              <div
+                style="background:#F0FDF4; border:2px dashed #059669; border-radius:10px; padding:1rem; text-align:center; margin-bottom:1.25rem;">
+                <div
+                  style="font-size:0.75rem; font-weight:800; color:#065F46; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.25rem;">
+                  🎫 KODE TIKET REGISTRASI SURAT
+                </div>
+                <div id="popupModalNomorTiket"
+                  style="font-size:1.85rem; font-weight:900; color:#0F294A; font-family:monospace; letter-spacing:2px; user-select:all;">
+                  PU-LAP-0000
+                </div>
+                <button type="button" onclick="salinNomorTiketModal()"
+                  style="margin-top:0.4rem; background:#E2E8F0; border:none; padding:0.3rem 0.85rem; border-radius:6px; font-size:0.75rem; font-weight:700; color:#334155; cursor:pointer;">
+                  📋 Salin Nomor Tiket
+                </button>
+              </div>
+
+              <!-- TABEL RINCIAN SURAT MASUK (Sesuai Format Kolom Kedinasan Baru) -->
+              <div style="margin-bottom:1.25rem; border:1px solid #CBD5E1; border-radius:8px; overflow:hidden;">
+                <div
+                  style="background:#0F294A; color:#fff; padding:0.5rem 0.85rem; font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;">
+                  📋 Lembar Tanda Terima Laporan Masuk
+                </div>
+                <table style="width:100%; border-collapse:collapse; font-size:0.82rem; text-align:left;">
+                  <tbody>
+                    <tr style="border-bottom:1px solid #E2E8F0; background:#F8FAFC;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; width:38%; font-weight:700;">TANGGAL DITERIMA
+                      </th>
+                      <td id="popResiTglDiterima" style="padding:0.6rem 0.85rem; font-weight:700; color:#0F294A;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #E2E8F0;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; font-weight:700;">TANGGAL SURAT</th>
+                      <td id="popResiTglSurat" style="padding:0.6rem 0.85rem; font-weight:600; color:#334155;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #E2E8F0; background:#F8FAFC;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; font-weight:700;">NO SURAT / TIKET</th>
+                      <td id="popResiNoSurat"
+                        style="padding:0.6rem 0.85rem; font-weight:800; color:#0F294A; font-family:monospace;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #E2E8F0;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; font-weight:700;">PENGIRIM</th>
+                      <td id="popResiPengirim" style="padding:0.6rem 0.85rem; font-weight:700; color:#0F294A;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #E2E8F0; background:#F8FAFC;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; font-weight:700;">PERIHAL</th>
+                      <td id="popResiPerihal" style="padding:0.6rem 0.85rem; font-weight:600; color:#1E293B;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #E2E8F0;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; font-weight:700;">METODE PENGIRIMAN</th>
+                      <td id="popResiMasukVia" style="padding:0.6rem 0.85rem; font-weight:700; color:#0284C7;">Online
+                      </td>
+                    </tr>
+                    <tr id="rowLampiranResi" style="border-bottom:1px solid #E2E8F0; display:none; background:#F8FAFC;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; font-weight:700;">BERKAS DILAMPIRKAN</th>
+                      <td id="popResiLampiran" style="padding:0.6rem 0.85rem; font-weight:700; color:#1E3A8A;">-</td>
+                    </tr>
+                    <tr style="background:#F8FAFC;">
+                      <th style="padding:0.6rem 0.85rem; color:#475569; font-weight:700;">KONTAK / EMAIL PENGIRIM</th>
+                      <td id="popResiKontak" style="padding:0.6rem 0.85rem; font-weight:600; color:#334155;">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Status ACC Awal (Merah: Belum di-ACC) -->
+              <div
+                style="background:#FEF2F2; border:2px solid #EF4444; border-radius:8px; padding:0.75rem 1rem; font-size:0.83rem; color:#991B1B; display:flex; align-items:center; gap:0.65rem; margin-bottom:1.25rem;">
+                <span style="font-size:1.25rem;">🔴</span>
+                <div>
+                  <strong>Status Notifikasi:</strong> <span
+                    style="background:#EF4444; color:#fff; font-weight:800; padding:2px 8px; border-radius:12px; font-size:0.75rem;">BELUM
+                    DI-ACC</span> &mdash; Surat/Laporan baru masuk, menunggu telaah dan persetujuan Super Admin PU.
+                </div>
+              </div>
+
+              <!-- Tombol Navigasi -->
+              <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <button type="button" onclick="kirimBuktiKeWhatsAppModal()"
+                  style="padding:0.8rem 1rem; font-size:0.85rem; font-weight:800; background:#25D366; color:#fff; border:none; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; box-shadow:0 3px 10px rgba(37,211,102,0.35);">
+                  <span>💬</span> Kirim Bukti Tiket ke WhatsApp PU
+                </button>
+                <button type="button" onclick="pantauDariModalPopup()"
+                  style="flex:1; min-width:180px; padding:0.8rem; font-size:0.9rem; font-weight:800; background:#7C3AED; color:#fff; border:none; border-radius:8px; cursor:pointer; box-shadow:0 3px 10px rgba(124,58,237,0.3);">
+                  🔍 Pantau Surat &amp; Status ACC
+                </button>
+                <button type="button" onclick="tutupModalLaporanTerkirim()"
+                  style="padding:0.8rem 1.25rem; font-size:0.85rem; font-weight:700; background:#F1F5F9; color:#475569; border:none; border-radius:8px; cursor:pointer;">
+                  Tutup
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Konfirmasi Tiket Laporan Tamu -->
+        <div id="konfirmasiTamu"
+          style="display:none; margin-top:1.5rem; background:#F0FDF4; border:2px solid #86EFAC; border-radius:8px; padding:1.25rem;">
+          <div
+            style="font-weight:800; color:#166534; font-size:1.15rem; margin-bottom:0.25rem; display:flex; align-items:center; gap:0.5rem;">
+            <span>✓</span> Laporan Anda Berhasil Terkirim ke Admin PU
+          </div>
+          <p style="font-size:0.85rem; color:#14532D; margin-bottom:0.75rem;">
+            Laporan Anda telah otomatis masuk ke dashboard <strong>Kotak Masuk Laporan Admin</strong>. Simpan nomor
+            tiket registrasi berikut untuk memantau surat balasan resmi dari Sakres:
+          </p>
+          <div
+            style="background:#fff; border:1px dashed #86EFAC; border-radius:6px; padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <div style="font-size:0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Nomor Tiket
+                Registrasi:</div>
+              <strong id="tamuNoTiket" style="color:#0F294A; font-size:1.3rem; font-family:monospace;"></strong>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn-primary btn-sm" onclick="pantauSuratTamuOtomatis()"
+                style="background:#7C3AED; border-color:#7C3AED; font-weight:700; width:auto;">
+                🔍 Pantau Posisi &amp; Status Surat
+              </button>
+              <button type="button" class="btn-primary btn-sm" onclick="kirimBuktiKeWhatsAppModal()"
+                style="background:#25D366; border-color:#25D366; font-weight:700; width:auto; display:inline-flex; align-items:center; gap:0.35rem;">
+                <span>💬</span> Konfirmasi via WA
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN 2: CEK SURAT BALASAN SAKRES SECARA MANDIRI VIA TIKET -->
+      <div id="contentCekSuratMandiri" class="public-form-card" style="display:none;">
+        <div class="public-form-intro">
+          <h3 style="color:#5B21B6; display:flex; align-items:center; gap:0.5rem;">
+            <span>📬</span> Cek Surat Balasan Resmi Sakres &amp; QR Barcode
+          </h3>
+          <p>Masukkan nomor tiket registrasi laporan Anda (Contoh: PU-LAP-1234 atau PU-PUB-1001) untuk melihat
+            posisi disposisi surat dan membaca Surat Balasan Resmi dari Sakres.</p>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+          <input type="text" id="inputNomorTiketCari" class="form-control"
+            placeholder="Masukkan nomor tiket laporan (Contoh: PU-LAP-8821)..."
+            style="font-weight:700; font-family:monospace; font-size:1rem; border-color:#8B5CF6;">
+          <button type="button" class="btn-primary" onclick="cariSuratBalasanManual()"
+            style="width:auto; padding:0.65rem 1.5rem; font-weight:700; background:#7C3AED; border-color:#7C3AED;">
+            🔍 Periksa Surat
+          </button>
+        </div>
+
+        <div id="areaHasilCekSurat"></div>
+      </div>
+
+    </main>
+
+    <div class="toast-area" id="toastContainer" aria-live="polite"></div>
+
+    <footer class="pu-footer"
+      style="background:#0F294A; color:#CBD5E1; text-align:center; padding:1.25rem; font-size:0.8rem; border-top:3px solid #FABE2C; margin-top:auto;">
+      PU (Pekerjaan Umum) Republik Indonesia &copy; 2026.
+    </footer>
+  </div>
+
+  <script src="agenda-seed.js?v=1.0"></script>
+  <script src="app.js?v=13.2"></script>
+  <script>
+    // Live Clock Realtime di Header Portal Tamu (Format: Hari, DD MMMM YYYY • HH:mm:ss WIB)
+    function updateTamuClock() {
+      const clockEl = document.getElementById('tamuRealtimeClock');
+      if (!clockEl) return;
+      const now = new Date();
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][now.getDay()];
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][now.getMonth()];
+      const pad = (n) => String(n).padStart(2, '0');
+      const str = `${hari}, ${now.getDate()} ${bulan} ${now.getFullYear()} • ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
+      clockEl.textContent = str;
+    }
+    setInterval(updateTamuClock, 1000);
+    updateTamuClock();
+
+    let activeTicketSubmitted = '';
+    let lastSubmittedData = null;
+    let uploadedFileTamuBase64 = null;
+    let uploadedFileTamuName = '';
+
+    window.toggleBoxUploadBerkas = function (val) {
+      const section = document.getElementById('sectionUploadBerkasTamu');
+      const fileInput = document.getElementById('inputUploadSuratBerkas');
+      const fileInfo = document.getElementById('fileUploadTamuInfo');
+      if (val === 'ya') {
+        if (section) section.style.display = 'block';
+      } else {
+        if (section) section.style.display = 'none';
+        if (fileInput) fileInput.value = '';
+        if (fileInfo) fileInfo.style.display = 'none';
+        uploadedFileTamuBase64 = null;
+        uploadedFileTamuName = '';
+      }
+    };
+
+    window.toggleUploadBerkasSurat = function (val) {
+      const wrapper = document.getElementById('wrapperOpsiUploadSurat');
+      if (!wrapper) return;
+      if (val === 'Offline') {
+        // Jika offline, sembunyikan pertanyaan upload berkas dan bersihkan pilihan
+        wrapper.style.display = 'none';
+        const radioTidak = document.querySelector('input[name="opsiMauUploadBerkas"][value="tidak"]');
+        if (radioTidak) radioTidak.checked = true;
+        toggleBoxUploadBerkas('tidak');
+      } else {
+        // Jika online, tampilkan opsi upload berkas
+        wrapper.style.display = 'block';
+      }
+    };
+
+    window.handleFileTamuChange = function (input) {
+      const file = input.files[0];
+      if (!file) {
+        uploadedFileTamuBase64 = null;
+        uploadedFileTamuName = '';
+        const info = document.getElementById('fileUploadTamuInfo');
+        if (info) info.style.display = 'none';
+        return;
+      }
+      uploadedFileTamuName = file.name;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        uploadedFileTamuBase64 = e.target.result;
+        const info = document.getElementById('fileUploadTamuInfo');
+        const nameDisplay = document.getElementById('fileNameTamuDisplay');
+        if (info && nameDisplay) {
+          nameDisplay.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+          info.style.display = 'block';
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.kirimBuktiKeWhatsAppModal = function () {
+      if (!lastSubmittedData) return;
+      const d = lastSubmittedData;
+      const text = `*KONFIRMASI BUKTI LAPORAN TAMU - PU PEKERJAAN UMUM*\n` +
+        `-----------------------------------------\n` +
+        `*No. Tiket Registrasi:* ${d.ticket}\n` +
+        `*Nama Pelapor:* ${d.reporterName}\n` +
+        `*Instansi:* ${d.originAgency || '-'}\n` +
+        `*No. Handphone:* ${d.contact}\n` +
+        `*Layanan:* ${d.serviceType}\n` +
+        `*Perihal:* ${d.subject}\n` +
+        `*Lokasi:* ${d.location}\n` +
+        (d.hasOfficialLetter ? `*Surat Kedinasan:* Ada (No: ${d.letterData ? d.letterData.noSurat : '-'})\n` : `*Surat:* Laporan Langsung\n`) +
+        `*Tanggal Masuk:* ${d.date} WIB\n` +
+        `-----------------------------------------\n` +
+        `_Mohon izin mengonfirmasi berkas laporan pengaduan saya agar dapat ditindaklanjuti. Terima kasih._`;
+
+      const encoded = encodeURIComponent(text);
+      window.open(`https://wa.me/628111930158?text=${encoded}`, '_blank');
+    };
+
+    window.bagikanSuratBalasanKeWhatsApp = function (ticket) {
+      const reports = Storage.getPublicReports();
+      const match = reports.find(r => r.ticket === ticket);
+      if (!match || !match.replyLetter) return;
+      const reply = match.replyLetter;
+      const text = `*SURAT BALASAN RESMI - PU PEKERJAAN UMUM*\n` +
+        `-----------------------------------------\n` +
+        `*No. Tiket Laporan:* ${match.ticket}\n` +
+        `*Kepada Yth:* ${match.reporterName} (${match.originAgency || '-'})\n` +
+        `*Nomor Surat Dinas:* ${reply.letterNo}\n` +
+        `*Pejabat/Unit:* ${reply.officialName} (${reply.officialRole || 'PU'})\n` +
+        `*Perihal Balasan:* ${reply.subject}\n` +
+        `*Tanggal Terbit:* ${reply.date}\n` +
+        `*Status:* Resmi Diterbitkan & Terverifikasi Barcode PUSDATIN PU\n` +
+        `-----------------------------------------\n` +
+        `_Surat balasan resmi dari PU Pekerjaan Umum telah terbit dan dapat diunduh di portal tamu._`;
+
+      const encoded = encodeURIComponent(text);
+      window.open(`https://wa.me/?text=${encoded}`, '_blank');
+    };
+
+    window.toggleInputLokasi = function (val) {
+      const box = document.getElementById('boxInputLokasi');
+      const input = document.getElementById('tamuLokasi');
+      if (val === 'ya') {
+        if (box) box.style.display = 'block';
+        if (input) {
+          input.required = true;
+          input.focus();
+        }
+      } else {
+        if (box) box.style.display = 'none';
+        if (input) {
+          input.required = false;
+          input.value = '';
+        }
+      }
+    };
+
+    window.toggleCheckboxSurat = function (isChecked) {
+      const section = document.getElementById('sectionFormInputSurat');
+      const btnTeks = document.getElementById('btnSubmitTeks');
+      const tglSuratEl = document.getElementById('inputTglSurat');
+
+      if (isChecked) {
+        if (section) section.style.display = 'block';
+        if (btnTeks) btnTeks.innerHTML = '🚀 Kirim Berkas Surat &amp; Cetak Tanda Terima &rarr;';
+        // Otomatis isi tanggal surat dengan tanggal hari ini jika belum terisi
+        if (tglSuratEl && !tglSuratEl.value) {
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          tglSuratEl.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        }
+      } else {
+        if (section) section.style.display = 'none';
+        if (btnTeks) btnTeks.innerHTML = '🚀 Kirim Laporan Langsung ke Admin PU';
+      }
+    };
+
+    // Inisialisasi formulir bersih tanpa pra-isi otomatis
+    document.addEventListener('DOMContentLoaded', function () {
+      const section = document.getElementById('sectionFormInputSurat');
+      if (section) section.style.display = 'none';
+      const btnTeks = document.getElementById('btnSubmitTeks');
+      if (btnTeks) btnTeks.innerHTML = '🚀 Kirim Laporan / Pengaduan &rarr;';
+
+      const tglSuratEl = document.getElementById('inputTglSurat');
+      if (tglSuratEl) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        tglSuratEl.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      }
+    });
+
+    window.switchPortalTamuTab = function (tab) {
+      const btnForm = document.getElementById('tabBtnKirimLaporan');
+      const btnCek = document.getElementById('tabBtnCekSurat');
+      const contentForm = document.getElementById('contentTamuForm');
+      const contentCek = document.getElementById('contentCekSuratMandiri');
+
+      if (tab === 'form') {
+        btnForm.classList.add('active');
+        btnCek.classList.remove('active');
+        contentForm.style.display = 'block';
+        contentCek.style.display = 'none';
+      } else {
+        btnCek.classList.add('active');
+        btnForm.classList.remove('active');
+        contentForm.style.display = 'none';
+        contentCek.style.display = 'block';
+      }
+    };
+
+    window.pantauSuratTamuOtomatis = function () {
+      if (!activeTicketSubmitted) return;
+      switchPortalTamuTab('cek');
+      document.getElementById('inputNomorTiketCari').value = activeTicketSubmitted;
+      cariSuratBalasanManual();
+    };
+
+    window.pantauDariModalPopup = function () {
+      tutupModalLaporanTerkirim();
+      pantauSuratTamuOtomatis();
+    };
+
+    window.tutupModalLaporanTerkirim = function () {
+      const modal = document.getElementById('modalLaporanTerkirim');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.salinNomorTiketModal = function () {
+      const ticketText = document.getElementById('popupModalNomorTiket').textContent.trim();
+      if (!ticketText) return;
+      navigator.clipboard.writeText(ticketText).then(() => {
+        alert('Nomor tiket berhasil disalin: ' + ticketText);
+      }).catch(() => {
+        alert('Nomor tiket: ' + ticketText);
+      });
+    };
+
+    window.cariSuratBalasanManual = function () {
+      const ticketInput = document.getElementById('inputNomorTiketCari');
+      const query = ticketInput ? ticketInput.value.trim().toUpperCase() : '';
+      const area = document.getElementById('areaHasilCekSurat');
+      if (!area) return;
+
+      if (!query) {
+        alert('Silakan masukkan nomor tiket laporan Anda.');
+        return;
+      }
+
+      const reports = Storage.getPublicReports();
+      const match = reports.find(r => r.ticket && r.ticket.toUpperCase() === query);
+
+      if (!match) {
+        area.innerHTML = `
+          <div style="background:#FEF2F2; border:1px solid #FCA5A5; border-radius:8px; padding:1.25rem; color:#991B1B;">
+            <strong>Nomor Tiket "${escapeHtml(query)}" Tidak Ditemukan</strong>
+            <p style="font-size:0.85rem; margin-top:0.35rem; color:#B91C1C;">
+              Pastikan Anda memasukkan kode tiket dengan benar (Contoh: PU-LAP-1234 atau PU-PUB-1001).
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const isDisposisi = match.targetUnit && match.targetUnit !== 'Belum Didisposisi';
+      const hasReply = !!match.replyLetter;
+      const statusRaw = (match.status || '').toLowerCase();
+
+      // Hitung Deadline & Countdown Realtime untuk Pemohon / Tamu
+      let deadlineBoxHtml = '';
+      const isSelesai = statusRaw.includes('selesai') || statusRaw.includes('disetujui') || statusRaw.includes('acc') || hasReply;
+
+      if (isSelesai) {
+        deadlineBoxHtml = `
+          <div style="background:#F0FDF4; border:1px solid #86EFAC; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="font-size:1.2rem;">⏱️</span>
+              <div>
+                <div style="font-size:0.75rem; font-weight:800; color:#166534; text-transform:uppercase;">STATUS PENYELESAIAN:</div>
+                <div style="font-weight:700; color:#14532D; font-size:0.88rem;">Selesai Ditangani Tepat Waktu</div>
+              </div>
+            </div>
+            <span style="background:#DCFCE7; color:#166534; font-weight:800; font-size:0.8rem; padding:0.25rem 0.65rem; border-radius:20px; border:1px solid #86EFAC;">
+              ✓ Tuntas
+            </span>
+          </div>
+        `;
+      } else if (match.deadline) {
+        const targetDate = new Date(match.deadline).getTime();
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+        const cleanDeadline = match.deadline.replace('T', ' ');
+
+        if (diff <= 0) {
+          deadlineBoxHtml = `
+            <div style="background:#FEF2F2; border:1px solid #F87171; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-size:1.2rem;">🚨</span>
+                <div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#991B1B; text-transform:uppercase;">DEADLINE / TARGET SELESAI:</div>
+                  <div style="font-weight:700; color:#7F1D1D; font-size:0.88rem;">Batas Waktu: ${cleanDeadline} WIB</div>
+                  ${match.deadlineNotes ? `<div style="font-size:0.75rem; color:#B91C1C;">Catatan: ${escapeHtml(match.deadlineNotes)}</div>` : ''}
+                </div>
+              </div>
+              <div style="background:#FEE2E2; border:1px solid #EF4444; color:#B91C1C; padding:0.35rem 0.75rem; border-radius:6px; font-weight:800; font-size:0.82rem;">
+                Melewati Target (Sedang Diprioritaskan Tim Dinas)
+              </div>
+            </div>
+          `;
+        } else {
+          const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          const minutes = Math.floor((diff / (1000 * 60)) % 60);
+          const seconds = Math.floor((diff / 1000) % 60);
+
+          let sisaWaktuTeks = '';
+          if (days > 0) sisaWaktuTeks = `${days} Hari ${hours} Jam`;
+          else if (hours > 0) sisaWaktuTeks = `${hours} Jam ${minutes} Menit`;
+          else sisaWaktuTeks = `${minutes} Menit ${seconds} Detik`;
+
+          deadlineBoxHtml = `
+            <div style="background:#EFF6FF; border:1px solid #93C5FD; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-size:1.2rem;">⏱️</span>
+                <div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#1E3A8A; text-transform:uppercase;">ESTIMASI BATAS WAKTU (DEADLINE DINAS):</div>
+                  <div style="font-weight:700; color:#1E40AF; font-size:0.88rem;">Target Selesai: ${cleanDeadline} WIB</div>
+                  ${match.deadlineNotes ? `<div style="font-size:0.75rem; color:#3B82F6;">Catatan: ${escapeHtml(match.deadlineNotes)}</div>` : ''}
+                </div>
+              </div>
+              <div style="background:#DBEAFE; border:1px solid #60A5FA; color:#1D4ED8; padding:0.35rem 0.85rem; border-radius:6px; font-weight:800; font-size:0.85rem; font-family:monospace;">
+                ⏳ Sisa Waktu: ${sisaWaktuTeks}
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        deadlineBoxHtml = `
+          <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.65rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="font-size:1.1rem;">⏱️</span>
+              <div style="font-size:0.8rem; color:#475569;">
+                Standar Estimasi Waktu Penanganan: <strong>Maksimal 3 Hari Kerja</strong> sejak verifikasi Super Admin.
+              </div>
+            </div>
+            <span style="font-size:0.72rem; color:#64748B; background:#E2E8F0; padding:2px 8px; border-radius:12px; font-weight:600;">SLA Standar</span>
+          </div>
+        `;
+      }
+
+      // 3 Warna Status: Merah (Belum ACC), Kuning (Diproses), Hijau (Sudah ACC)
+      let statusCardColor = '#DC2626';
+      let statusCardBg = '#FEF2F2';
+      let statusBorder = '#EF4444';
+      let statusText = '#991B1B';
+      let statusTitle = '🔴 STATUS: BELUM DI-ACC';
+      let statusDesc = 'Surat baru diterima dan sedang menunggu telaah Super Admin';
+
+      if (statusRaw.includes('selesai') || statusRaw.includes('disetujui') || statusRaw.includes('acc') || hasReply) {
+        statusCardColor = '#16A34A';
+        statusCardBg = '#DCFCE7';
+        statusBorder = '#16A34A';
+        statusText = '#166534';
+        statusTitle = '🟢 STATUS: SUDAH DI-ACC (DISETUJUI)';
+        statusDesc = 'Laporan telah disetujui resmi oleh Super Admin PU';
+      } else if (statusRaw.includes('tindak') || statusRaw.includes('proses') || isDisposisi) {
+        statusCardColor = '#D97706';
+        statusCardBg = '#FEF3C7';
+        statusBorder = '#F59E0B';
+        statusText = '#92400E';
+        statusTitle = '🟡 STATUS: SEDANG DIPROSES';
+        statusDesc = 'Laporan sedang ditindaklanjuti oleh Bidang Teknis PU';
+      }
+
+      area.innerHTML = `
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:1.5rem; margin-top:1rem; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+          
+          <!-- Header Ringkasan & Tiket -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem; border-bottom:2px solid #E2E8F0; padding-bottom:1rem;">
+            <div>
+              <div style="font-size:0.75rem; color:#64748B; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;">NOMOR TIKET LAPORAN:</div>
+              <div style="font-size:1.45rem; font-weight:900; color:#0F294A; font-family:monospace; letter-spacing:1px;">${escapeHtml(match.ticket)}</div>
+              <div style="font-size:0.8rem; color:#64748B; margin-top:2px;">Tanggal Lapor: ${escapeHtml(match.date || '-')}</div>
+            </div>
+            
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.4rem;">
+              <!-- BADGE STATUS 3 WARNA RESMI -->
+              <div style="background:${statusCardBg}; border:2px solid ${statusBorder}; color:${statusText}; padding:0.45rem 1rem; border-radius:30px; font-weight:900; font-size:0.88rem; display:inline-flex; align-items:center; gap:0.4rem; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                ${statusTitle}
+              </div>
+              <span style="font-size:0.75rem; color:#64748B; font-weight:700;">
+                Keterangan: ${statusDesc}
+              </span>
+            </div>
+          </div>
+
+          <!-- KOTAK DEADLINE & SLA REALTIME UNTUK PEMOHON (Dihapus agar tamu tidak melihat batas hari) -->
+          
+
+          <!-- Rincian Pemohon & Perihal -->
+          <div style="background:#ffffff; border:1px solid #E2E8F0; border-radius:8px; padding:1rem; margin-bottom:1.5rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem;">
+            <div>
+              <div style="font-size:0.72rem; color:#64748B; font-weight:700;">NAMA PEMOHON / TAMU:</div>
+              <div style="font-weight:800; color:#0F294A; font-size:0.95rem;">${escapeHtml(match.reporterName)}</div>
+              <div style="font-size:0.8rem; color:#475569;">${escapeHtml(match.originAgency || '-')}</div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem; color:#64748B; font-weight:700;">PERIHAL LAPORAN:</div>
+              <div style="font-weight:800; color:#0F294A; font-size:0.95rem;">${escapeHtml(match.subject)}</div>
+              <div style="font-size:0.8rem; color:#475569;">Lokasi: ${escapeHtml(match.location || '-')}</div>
+            </div>
+            ${match.letterData && match.letterData.fileAttachment ? `
+              <div style="grid-column: 1 / -1; background:#EFF6FF; border:1.5px solid #3B82F6; border-radius:6px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="font-size:1.3rem;">📄</span>
+                  <div>
+                    <div style="font-size:0.72rem; font-weight:800; color:#1E3A8A; text-transform:uppercase;">BERKAS SURAT MASUK TAMU DILAMPIRKAN:</div>
+                    <div style="font-weight:700; color:#0F294A; font-size:0.88rem;">${escapeHtml(match.letterData.fileName || 'Berkas_Surat.pdf')}</div>
+                  </div>
+                </div>
+                <a href="${match.letterData.fileAttachment}" download="${escapeHtml(match.letterData.fileName || 'Berkas_Surat_Masuk.pdf')}" 
+                  style="display:inline-flex; align-items:center; gap:0.35rem; background:#1D4ED8; color:#fff; text-decoration:none; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; font-size:0.8rem; box-shadow:0 2px 6px rgba(29,78,216,0.25);">
+                  ⬇️ Unduh Berkas Surat Anda
+                </a>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Timeline Alur Perjalanan Surat: Sampai Mana Surat Berada Sesuai Struktural PU -->
+          <!-- TAMPILAN STATUS & DOKUMEN RESMI SURAT BALASAN -->
+          ${hasReply ? `
+            <div style="background:#fff; border:2px solid #059669; border-radius:12px; padding:1.5rem; box-shadow:0 6px 20px rgba(5,150,105,0.12); margin-top:1rem;">
+              
+              <div style="display:flex; align-items:center; gap:0.6rem; color:#065F46; font-size:1.1rem; font-weight:900; margin-bottom:1rem; border-bottom:2px solid #E2E8F0; padding-bottom:0.75rem;">
+                <span style="font-size:1.4rem;">📬</span> <span>SURAT BALASAN RESMI TELAH TERBIT</span>
+              </div>
+
+              <!-- Jika Balasan Berupa File / Foto / PDF yang Diupload Admin -->
+              ${match.replyLetter.fileAttachment ? `
+                <div style="background:#EFF6FF; border:1.5px solid #3B82F6; border-radius:10px; padding:1.5rem; text-align:center; margin-bottom:1.25rem;">
+                  <div style="font-size:2.8rem; margin-bottom:0.5rem;">
+                    ${(match.replyLetter.fileName || '').toLowerCase().endsWith('.pdf') ? '📑' : '🖼️'}
+                  </div>
+                  <h4 style="margin:0 0 0.4rem 0; font-size:1.1rem; color:#1E3A8A; font-weight:800;">
+                    ${escapeHtml(match.replyLetter.fileName || 'Berkas_Surat_Balasan_Resmi.pdf')}
+                  </h4>
+                  <p style="margin:0 0 1.25rem 0; font-size:0.85rem; color:#475569;">
+                    Perihal: <strong>${escapeHtml(match.replyLetter.subject || 'Balasan Laporan')}</strong>
+                  </p>
+
+                  <!-- Preview Gambar Jika Berupa Foto/JPG/PNG -->
+                  ${match.replyLetter.fileAttachment.startsWith('data:image/') ? `
+                    <div style="margin-bottom:1.25rem; max-width:480px; margin-left:auto; margin-right:auto; border-radius:8px; overflow:hidden; border:1px solid #CBD5E1; box-shadow:0 3px 10px rgba(0,0,0,0.08);">
+                      <img src="${match.replyLetter.fileAttachment}" alt="Pratinjau Surat Balasan" style="width:100%; display:block; max-height:400px; object-fit:contain; background:#fff;">
+                    </div>
+                  ` : ''}
+
+                  <!-- Tombol Download File Surat Balasan -->
+                  <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+                    <a href="${match.replyLetter.fileAttachment}" download="${escapeHtml(match.replyLetter.fileName || 'Surat_Balasan_PU.pdf')}" 
+                      style="display:inline-flex; align-items:center; gap:0.5rem; background:#0284C7; color:#fff; text-decoration:none; padding:0.75rem 1.75rem; border-radius:8px; font-weight:800; font-size:0.95rem; box-shadow:0 4px 12px rgba(2,132,199,0.35);">
+                      ⬇️ Unduh Berkas Surat Balasan (${(match.replyLetter.fileName || '').toLowerCase().endsWith('.pdf') ? 'PDF' : 'Foto/Gambar'})
+                    </a>
+                    <a href="${match.replyLetter.fileAttachment}" target="_blank"
+                      style="display:inline-flex; align-items:center; gap:0.4rem; background:#fff; color:#0F294A; border:1.5px solid #CBD5E1; text-decoration:none; padding:0.75rem 1.25rem; border-radius:8px; font-weight:700; font-size:0.95rem;">
+                      👁️ Buka di Tab Baru
+                    </a>
+                  </div>
+                </div>
+              ` : `
+                <!-- Jika Balasan Berupa Teks Naskah Resmi yang Diketik -->
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:1.25rem; font-size:0.95rem; line-height:1.7; color:#1E293B; margin-bottom:1.25rem; white-space:pre-line;">
+                  ${escapeHtml(match.replyLetter.content)}
+                </div>
+              `}
+
+              <!-- Footer Informasi & Verifikasi QR -->
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; border-top:1px dashed #CBD5E1; padding-top:1rem; margin-top:0.75rem;">
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                  <img src="${match.replyLetter.barcodeUrl || 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(match.ticket)}" alt="QR Verifikasi" style="width:75px; height:75px; border:1px solid #CBD5E1; padding:2px; background:#fff; border-radius:6px;">
+                  <div>
+                    <div style="font-size:0.75rem; color:#059669; font-weight:800;">✓ TERVERIFIKASI RESMI</div>
+                    <div style="font-size:0.82rem; font-weight:700; color:#0F294A;">${escapeHtml(match.replyLetter.officialName || 'Dinas PU')}</div>
+                    <div style="font-size:0.72rem; color:#64748B;">Tanggal Balasan: ${escapeHtml((match.replyLetter.date || '').slice(0, 10))}</div>
+                  </div>
+                </div>
+
+                <button type="button" class="btn-primary" onclick="window.print()" style="background:#0F294A; border:none; padding:0.65rem 1.25rem; font-size:0.85rem; font-weight:700; border-radius:6px; cursor:pointer;">
+                  🖨️ Cetak Lembar Ini
+                </button>
+              </div>
+
+            </div>
+          ` : `
+            <div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:10px; padding:1.25rem; font-size:0.9rem; color:#92400E; display:flex; align-items:center; gap:0.75rem; margin-top:1rem;">
+              <span style="font-size:1.8rem;">⏳</span>
+              <div>
+                <strong style="font-size:0.95rem; color:#78350F;">Laporan Sedang Diproses oleh Petugas</strong>
+                <p style="margin:0.25rem 0 0 0; font-size:0.82rem; color:#92400E; line-height:1.4;">
+                  Saat ini berkas sedang diteliti oleh tim dinas terkait. Surat balasan resmi (berupa berkas foto atau dokumen PDF) akan otomatis dapat Anda unduh langsung di halaman ini setelah selesai diterbitkan.
+                </p>
+              </div>
+            </div>
+          `}
+
+        </div>
+      `;
+    };
+
+    document.getElementById('formBukuTamu').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const nama = document.getElementById('tamuNama').value.trim();
+      const hp = document.getElementById('tamuHp').value.trim();
+      const email = document.getElementById('tamuEmail').value.trim();
+      const genderEl = document.querySelector('input[name="tamuGender"]:checked');
+      if (!genderEl) {
+        showToast('Peringatan', 'Harap pilih Jenis Kelamin Anda.', 'error');
+        return;
+      }
+      const gender = genderEl.value;
+      const instansi = document.getElementById('tamuInstansi').value.trim();
+
+      const katEl = document.querySelector('input[name="tamuKategoriPemohon"]:checked');
+      if (!katEl) {
+        showToast('Peringatan', 'Harap pilih Kategori Pemohon Anda.', 'error');
+        return;
+      }
+      const kategori = katEl.value;
+
+      const keperluan = document.getElementById('tamuKeperluan').value.trim();
+      const opsiLokasi = document.querySelector('input[name="opsiAdaLokasi"]:checked') ? document.querySelector('input[name="opsiAdaLokasi"]:checked').value : 'tidak';
+      const lokasi = (opsiLokasi === 'ya') ? (document.getElementById('tamuLokasi').value.trim() || '-') : '-';
+
+      const layEl = document.querySelector('input[name="tamuJenisLayananRadio"]:checked');
+      if (!layEl) {
+        showToast('Peringatan', 'Harap pilih Jenis Layanan Anda.', 'error');
+        return;
+      }
+      const jenisLayanan = layEl.value;
+
+      const rincian = document.getElementById('tamuRincian').value.trim();
+
+      const chkSuratEl = document.getElementById('chkAdaSuratLaporan');
+      const adaSurat = chkSuratEl ? chkSuratEl.checked : false;
+
+      const nextUrut = (typeof Storage !== 'undefined' && Storage.getNextAgendaUrut) ? Storage.getNextAgendaUrut() : 1617;
+      const ticket = 'PU-' + nextUrut;
+      activeTicketSubmitted = ticket;
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+      // Ambil data spesifik surat jika ada
+      let letterData = null;
+      if (adaSurat) {
+        // Tanggal diterima otomatis diisi timestamp waktu saat ini
+        const tglTerimaOtomatis = dateStr + ' WIB';
+        const tglSuratInput = document.getElementById('inputTglSurat').value || dateStr.slice(0, 10);
+        const noSuratInput = document.getElementById('inputNoSuratPengirim').value.trim() || ticket;
+        const pengirimInput = document.getElementById('inputPengirimSuratSpesifik').value.trim() || `${nama} (${instansi || 'Masyarakat/Umum'})`;
+        const perihalInput = document.getElementById('inputPerihalSuratSpesifik').value.trim() || keperluan;
+        const masukViaInput = document.getElementById('inputMasukVia').value || 'Online';
+        const kontakInput = document.getElementById('inputKontakPengirimSurat').value.trim() || `${hp} / ${email}`;
+
+        letterData = {
+          tglDiterima: tglTerimaOtomatis,
+          tglSurat: tglSuratInput,
+          noSurat: noSuratInput,
+          pengirim: pengirimInput,
+          perihal: perihalInput,
+          masukVia: masukViaInput,
+          kontak: kontakInput,
+          fileAttachment: uploadedFileTamuBase64,
+          fileName: uploadedFileTamuName
+        };
+      }
+
+      const laporanTamu = {
+        ticket: ticket,
+        date: dateStr,
+        reporterName: nama,
+        contact: hp,
+        gender: gender,
+        email: email,
+        originAgency: instansi,
+        applicantCategory: kategori,
+        serviceType: jenisLayanan,
+        targetUnit: 'Belum Didisposisi',
+        unit: 'Belum Didisposisi',
+        subject: keperluan,
+        location: lokasi,
+        description: rincian ? (keperluan + '. Rincian: ' + rincian) : keperluan,
+        hasOfficialLetter: adaSurat,
+        letterData: letterData,
+        surveyConsent: true,
+        status: 'Menunggu Verifikasi Dinas',
+        // Otomatis tentukan default deadline SLA berdasarkan jenis layanan spesifik
+        deadline: (function () {
+          const d = new Date();
+          let days = 3; // default
+          const s = (jenisLayanan || '').toLowerCase();
+          if (s.includes('data dan informasi') || s.includes('informasi')) {
+            days = 7;
+          } else if (s.includes('pengaduan')) {
+            days = 3;
+          } else if (s.includes('aset bmn') || s.includes('bmn')) {
+            days = 5;
+          } else if (s.includes('normalisasi') || s.includes('alat berat')) {
+            days = 7;
+          } else if (s.includes('umum dan lainnya') || s.includes('umum')) {
+            days = 1;
+          }
+          d.setDate(d.getDate() + days);
+          d.setHours(16, 0, 0, 0);
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        })(),
+        deadlineNotes: (function () {
+          const s = (jenisLayanan || '').toLowerCase();
+          if (s.includes('data dan informasi')) return 'SOP SLA: 7 Hari';
+          if (s.includes('pengaduan')) return 'SOP SLA: 3 Hari';
+          if (s.includes('aset bmn')) return 'SOP SLA: 5 Hari';
+          if (s.includes('normalisasi') || s.includes('alat berat')) return 'SOP SLA: 7 Hari';
+          if (s.includes('umum')) return 'SOP SLA: Persetujuan 1 Hari';
+          return 'SOP SLA Standar PU';
+        })(),
+        replyLetter: null
+      };
+
+      lastSubmittedData = laporanTamu;
+
+      Storage.addPublicReport(laporanTamu);
+      Storage.addAuditLog('TAMU', nama, 'Pelapor Tamu', 'Kirim Laporan Pengaduan', keperluan + (adaSurat ? ' (Dengan Berkas Surat Masuk)' : ' (Laporan Langsung)'), '-');
+
+      // Tampilkan Nomor Tiket di Banner Inline
+      document.getElementById('tamuNoTiket').textContent = ticket;
+      document.getElementById('konfirmasiTamu').style.display = 'block';
+
+      if (adaSurat && letterData) {
+        // JIKA ADA SURAT: TAMPILKAN POP-UP LEMBAR RESI
+        document.getElementById('popupModalNomorTiket').textContent = ticket;
+        document.getElementById('popResiTglDiterima').textContent = letterData.tglDiterima;
+        document.getElementById('popResiTglSurat').textContent = letterData.tglSurat;
+        document.getElementById('popResiNoSurat').textContent = letterData.noSurat;
+        document.getElementById('popResiPengirim').textContent = letterData.pengirim;
+        document.getElementById('popResiPerihal').textContent = letterData.perihal;
+        document.getElementById('popResiMasukVia').textContent = letterData.masukVia;
+        document.getElementById('popResiKontak').textContent = letterData.kontak;
+
+        const rowLampiran = document.getElementById('rowLampiranResi');
+        const popLampiran = document.getElementById('popResiLampiran');
+        if (rowLampiran && popLampiran) {
+          if (letterData.fileAttachment && letterData.fileName) {
+            popLampiran.innerHTML = `📄 <a href="${letterData.fileAttachment}" download="${escapeHtml(letterData.fileName)}" style="color:#2563EB; font-weight:700; text-decoration:underline;">${escapeHtml(letterData.fileName)}</a>`;
+            rowLampiran.style.display = 'table-row';
+          } else {
+            rowLampiran.style.display = 'none';
+          }
+        }
+
+        const popupModal = document.getElementById('modalLaporanTerkirim');
+        if (popupModal) popupModal.style.display = 'flex';
+        showToast('Surat Masuk Diterima', `Surat laporan berhasil dicatat di Registrasi PU dengan Nomor Tiket ${ticket}.`, 'success');
+      } else {
+        // JIKA TIDAK MAKE SURAT: LANGSUNG KIRIM LAPORAN KE ADMIN (TANPA POPUP SURAT, LANGSUNG NOTIF SUKSES)
+        showToast('Laporan Terkirim', `Laporan Anda berhasil langsung terkirim ke Admin PU dengan Nomor Tiket ${ticket}.`, 'success');
+      }
+
+      this.reset();
+      uploadedFileTamuBase64 = null;
+      uploadedFileTamuName = '';
+      const infoTamuReset = document.getElementById('fileUploadTamuInfo');
+      if (infoTamuReset) infoTamuReset.style.display = 'none';
+      const sectionAfter = document.getElementById('sectionFormInputSurat');
+      if (sectionAfter) sectionAfter.style.display = 'none';
+      const btnTeksAfter = document.getElementById('btnSubmitTeks');
+      if (btnTeksAfter) btnTeksAfter.innerHTML = '🚀 Kirim Laporan / Pengaduan &rarr;';
+    });
+
+    // Re-render countdown realtime di tab Cek Surat Tamu jika sedang dibuka
+    setInterval(() => {
+      const area = document.getElementById('areaHasilCekSurat');
+      const ticketInput = document.getElementById('inputNomorTiketCari');
+      if (area && area.innerHTML.trim() && ticketInput && ticketInput.value.trim()) {
+        cariSuratBalasanManual();
+      }
+    }, 10000);
+  </script>
+</body>
+
+</html>
