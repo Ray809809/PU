@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi 3D SOP Pelayanan - Portal Kementerian PU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pu-navy: #0D2B54;
+      --pu-navy-mid: #153E75;
+      --pu-navy-light: #1E5199;
+      --pu-gold: #FABE2C;
+      --pu-gold-dark: #D99B08;
+      --bg-ice: #EEF3FA;
+      --text-main: #0D2B54;
+      --text-muted: #475569;
+      --ease-cam: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #EEF3FA;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #threeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Floating Top Pill Navbar */
+    .top-pill-nav {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1160px, calc(100vw - 32px));
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(21, 62, 117, 0.12);
+      border-radius: 999px;
+      padding: 0.45rem 0.55rem 0.45rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 10px 28px rgba(13, 43, 84, 0.1);
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--pu-navy);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--pu-navy);
+      color: var(--pu-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1.5px solid var(--pu-gold);
+    }
+
+    .nav-brand span.dot {
+      color: var(--pu-gold-dark);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .nav-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0.42rem 0.78rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-link-btn:hover {
+      color: var(--pu-navy);
+      background: rgba(21, 62, 117, 0.06);
+    }
+
+    .nav-link-btn.active {
+      color: var(--pu-navy);
+      font-weight: 800;
+    }
+
+    .nav-link-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--pu-gold-dark);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-pill-ghost {
+      padding: 0.46rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(21, 62, 117, 0.16);
+      background: #FFFFFF;
+      color: var(--pu-navy);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-pill-ghost:hover {
+      background: #EFF6FF;
+    }
+
+    .btn-pill-navy {
+      padding: 0.48rem 1.05rem;
+      border-radius: 999px;
+      border: none;
+      background: var(--pu-navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.2s ease;
+    }
+
+    .btn-pill-navy:hover {
+      background: var(--pu-navy-light);
+    }
+
+    .btn-pill-navy.playing {
+      background: var(--pu-gold);
+      color: var(--pu-navy);
+    }
+
+    /* Left Overlay Content with clean fade */
+    .overlay-copy-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      padding: 0 max(2rem, calc((100vw - 1160px) / 2));
+      background: linear-gradient(90deg, rgba(238, 243, 250, 0.94) 0%, rgba(238, 243, 250, 0.78) 33%, rgba(238, 243, 250, 0) 56%);
+    }
+
+    .copy-box {
+      width: min(430px, 100%);
+      pointer-events: auto;
+      transition: opacity 0.28s var(--ease-cam), transform 0.28s var(--ease-cam);
+    }
+
+    .copy-box.switching {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .step-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--pu-navy-light);
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+    }
+
+    .step-headline {
+      font-size: clamp(2rem, 3.5vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      color: var(--pu-navy);
+      margin-bottom: 0.85rem;
+    }
+
+    .step-headline .accent-line {
+      display: block;
+      background: linear-gradient(90deg, #153E75 0%, #D99B08 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .step-desc {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #334155;
+      margin-bottom: 1.25rem;
+      max-width: 400px;
+    }
+
+    .info-widget-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 62, 117, 0.12);
+      border-radius: 20px;
+      padding: 1rem 1.15rem;
+      box-shadow: 0 18px 40px rgba(13, 43, 84, 0.12);
+      max-width: 395px;
+    }
+
+    .widget-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .status-dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .ticket-dark-box {
+      background: var(--pu-navy);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      border: 1px solid rgba(250, 190, 44, 0.3);
+    }
+
+    .ticket-dark-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #CBD5E1;
+      text-transform: uppercase;
+    }
+
+    .ticket-dark-code {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .ticket-loket-badge {
+      background: var(--pu-gold);
+      color: var(--pu-navy);
+      border-radius: 10px;
+      padding: 0.35rem 0.65rem;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .metrics-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .metric-mini {
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 0.45rem 0.5rem;
+    }
+
+    .metric-mini-lbl {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-mini-val {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--pu-navy);
+      margin-top: 2px;
+    }
+
+    .hero-stats-row {
+      display: flex;
+      gap: 1.65rem;
+      margin-top: 1.1rem;
+    }
+
+    .hero-stat-num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--pu-navy);
+    }
+
+    .hero-stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .widget-cta-btn {
+      width: 100%;
+      padding: 0.68rem 1rem;
+      border-radius: 999px;
+      border: none;
+      background: var(--pu-navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background 0.2s ease;
+    }
+
+    .widget-cta-btn:hover {
+      background: var(--pu-navy-light);
+    }
+
+    /* Clean Minimal Bottom Stepper */
+    .bottom-stepper {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1160px, calc(100vw - 32px));
+      display: grid;
+      grid-template-columns: repeat(6, 1fr) auto;
+      gap: 0.85rem;
+      align-items: end;
+      z-index: 100;
+    }
+
+    .step-tab {
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 0.35rem 0 0.15rem;
+      font-family: inherit;
+      border-top: 2.5px solid rgba(21, 62, 117, 0.15);
+      transition: border-color 0.25s ease;
+    }
+
+    .step-tab.active {
+      border-top-color: var(--pu-gold-dark);
+    }
+
+    .step-tab-num {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .step-tab.active .step-tab-num {
+      color: var(--pu-navy);
+    }
+
+    .step-tab-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .step-tab.active .step-tab-title {
+      color: var(--pu-navy);
+    }
+
+    .btn-skip-next {
+      background: transparent;
+      color: var(--pu-navy);
+      border: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0.35rem 0.5rem;
+      white-space: nowrap;
+    }
+
+    .btn-skip-next:hover {
+      color: var(--pu-gold-dark);
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .overlay-copy-layer {
+        align-items: flex-end;
+        padding: 0 1rem 92px;
+        background: linear-gradient(0deg, rgba(238, 243, 250, 0.96) 0%, rgba(238, 243, 250, 0) 60%);
+      }
+      .bottom-stepper { grid-template-columns: repeat(3, 1fr); }
+      .btn-skip-next { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="threeCanvas"></canvas>
+
+  <!-- FLOATING TOP PILL NAVBAR -->
+  <header class="top-pill-nav">
+    <a href="index.html" class="nav-brand">
+      <span class="nav-brand-logo">PU</span>
+      <span>portal.pu<span class="dot">.</span></span>
+    </a>
+    <nav class="nav-links">
+      <button type="button" class="nav-link-btn active" data-step="0">Gedung PU</button>
+      <button type="button" class="nav-link-btn" data-step="1">Penerimaan</button>
+      <button type="button" class="nav-link-btn" data-step="2">Verifikasi</button>
+      <button type="button" class="nav-link-btn" data-step="3">Disposisi</button>
+      <button type="button" class="nav-link-btn" data-step="4">TKP Lapangan</button>
+      <button type="button" class="nav-link-btn" data-step="5">Balasan</button>
+    </nav>
+    <div class="nav-actions">
+      <a href="index.html" class="btn-pill-ghost">Kembali ke Portal</a>
+      <button type="button" class="btn-pill-navy" id="btnAutoPlay">
+        <span id="autoPlayIcon">▶</span>
+        <span id="autoPlayText">Putar Tur 3D</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LEFT OVERLAY COPY & WIDGET -->
+  <main class="overlay-copy-layer">
+    <div class="copy-box" id="copyBox">
+      <div class="step-eyebrow" id="stepEyebrow">ALUR SOP PELAYANAN TERPADU</div>
+      <h1 class="step-headline" id="stepHeadline">
+        Pelayanan PU.
+        <span class="accent-line">Tanpa Ribet.</span>
+      </h1>
+      <p class="step-desc" id="stepDesc">
+        Ikuti perjalanan surat &amp; pengaduan di Kementerian PU—dari penerimaan berkas, survei ke lokasi kejadian, hingga surat balasan resmi.
+      </p>
+      <div id="stepWidgetContainer"></div>
+    </div>
+  </main>
+
+  <!-- CLEAN MINIMAL BOTTOM STEPPER -->
+  <footer class="bottom-stepper">
+    <button type="button" class="step-tab active" data-step="0">
+      <div class="step-tab-num">01</div>
+      <div class="step-tab-title">Gedung PU</div>
+    </button>
+    <button type="button" class="step-tab" data-step="1">
+      <div class="step-tab-num">02</div>
+      <div class="step-tab-title">Penerimaan</div>
+    </button>
+    <button type="button" class="step-tab" data-step="2">
+      <div class="step-tab-num">03</div>
+      <div class="step-tab-title">Verifikasi</div>
+    </button>
+    <button type="button" class="step-tab" data-step="3">
+      <div class="step-tab-num">04</div>
+      <div class="step-tab-title">Disposisi</div>
+    </button>
+    <button type="button" class="step-tab" data-step="4">
+      <div class="step-tab-num">05</div>
+      <div class="step-tab-title">TKP Lapangan</div>
+    </button>
+    <button type="button" class="step-tab" data-step="5">
+      <div class="step-tab-num">06</div>
+      <div class="step-tab-title">Balasan</div>
+    </button>
+    <button type="button" class="btn-skip-next" id="btnNextStep">Lanjut &darr;</button>
+  </footer>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const STEPS = [
+      {
+        eyebrow: 'ALUR SOP PELAYANAN TERPADU',
+        line1: 'Pelayanan PU.',
+        line2: 'Tanpa Ribet.',
+        desc: 'Ikuti perjalanan surat & pengaduan di Kementerian PU—dari penerimaan berkas, survei ke lokasi kejadian, hingga surat balasan resmi.',
+        camTarget: { x: -3.8, y: 2.0, z: 1.5 },
+        zoom: 0.98,
+        waypoints: [{ x: 0, z: 5.5 }],
+        widget: `
+          <div class="info-widget-card">
+            <div class="widget-status-bar">
+              <span class="status-dot-live"></span>
+              <span>Portal Aktif • Buku Agenda &amp; Pengaduan PU</span>
+            </div>
+            <button type="button" class="widget-cta-btn" onclick="goToStep(1)">
+              Mulai Simulasi Alur SOP &rarr;
+            </button>
+            <div class="hero-stats-row">
+              <div><div class="hero-stat-num">195+</div><div class="hero-stat-lbl">Surat Terdata</div></div>
+              <div><div class="hero-stat-num">98%</div><div class="hero-stat-lbl">Tindak Lanjut</div></div>
+              <div><div class="hero-stat-num">24/7</div><div class="hero-stat-lbl">Lacak Tiket</div></div>
+            </div>
+          </div>
+        `
+      },
+      {
+        eyebrow: 'LANGKAH 1 • PENERIMAAN & TIKET',
+        line1: 'Kirim Laporan,',
+        line2: 'Pantau dari Ponsel.',
+        desc: 'Surat masuk atau pengaduan warga langsung mendapat nomor urut lanjutan otomatis di Loket PIC. Layar di lobi dan portal menampilkan tiket yang sama.',
+        camTarget: { x: 13.5, y: 0.8, z: 0 },
+        zoom: 1.2,
+        waypoints: [{ x: 0, z: 0 }, { x: 15.5, z: 0.8 }],
+        widget: `
+          <div class="info-widget-card">
+            <div class="widget-status-bar">
+              <span class="status-dot-live"></span>
+              <span>Layar Antrean — Loket Penerimaan PIC</span>
+            </div>
+            <div class="ticket-dark-box">
+              <div>
+                <div class="ticket-dark-label">NOMOR TIKET ANDA</div>
+                <div class="ticket-dark-code">PU-1617</div>
+              </div>
+              <div class="ticket-loket-badge">Loket<br>PIC</div>
+            </div>
+            <button type="button" class="widget-cta-btn" onclick="goToStep(2)">
+              Lanjut ke Verifikasi Berkas &rarr;
+            </button>
+          </div>
+        `
+      },
+      {
+        eyebrow: 'LANGKAH 2 • VERIFIKASI BERKAS',
+        line1: 'Dicek Petugas,',
+        line2: 'Terdata Otomatis.',
+        desc: 'Petugas PIC memeriksa kelengkapan surat—nomor surat, instansi pengirim, kontak, dan lampiran—sebelum diteruskan ke pimpinan untuk disposisi.',
+        camTarget: { x: 27.5, y: 0.8, z: 0 },
+        zoom: 1.2,
+        waypoints: [{ x: 22.0, z: 0.8 }, { x: 29.5, z: 0.8 }],
+        widget: `
+          <div class="info-widget-card">
+            <div class="widget-status-bar">
+              <span class="status-dot-live"></span>
+              <span>Pemeriksaan Kelengkapan Berkas</span>
+            </div>
+            <div class="metrics-grid-4">
+              <div class="metric-mini"><div class="metric-mini-lbl">No. Urut</div><div class="metric-mini-val">#1617</div></div>
+              <div class="metric-mini"><div class="metric-mini-lbl">Masuk Via</div><div class="metric-mini-val">PIC/Web</div></div>
+              <div class="metric-mini"><div class="metric-mini-lbl">SLA</div><div class="metric-mini-val">3-7 Hari</div></div>
+              <div class="metric-mini"><div class="metric-mini-lbl">Status</div><div class="metric-mini-val" style="color:#16A34A;">Valid</div></div>
+            </div>
+            <button type="button" class="widget-cta-btn" onclick="goToStep(3)">
+              Teruskan ke Disposisi &rarr;
+            </button>
+          </div>
+        `
+      },
+      {
+        eyebrow: 'LANGKAH 3 • DISPOSISI BIDANG',
+        line1: 'Diteruskan Cepat',
+        line2: 'ke Bidang Terkait.',
+        desc: 'Pimpinan mendisposisikan permohonan ke unit teknis yang berwenang (Bidang OP, PJSA, PJPA, KPI, atau Bagian TU).',
+        camTarget: { x: 41.5, y: 0.8, z: 0 },
+        zoom: 1.2,
+        waypoints: [{ x: 36.0, z: 0.8 }, { x: 43.5, z: 0.8 }],
+        widget: `
+          <div class="info-widget-card">
+            <div class="widget-status-bar">
+              <span class="status-dot-live"></span>
+              <span>Routing Disposisi Otomatis</span>
+            </div>
+            <div class="metrics-grid-4">
+              <div class="metric-mini"><div class="metric-mini-lbl">OP</div><div class="metric-mini-val">Normalisasi</div></div>
+              <div class="metric-mini"><div class="metric-mini-lbl">PJSA</div><div class="metric-mini-val">Tanggul</div></div>
+              <div class="metric-mini"><div class="metric-mini-lbl">KPI</div><div class="metric-mini-val">Data/Peta</div></div>
+              <div class="metric-mini"><div class="metric-mini-lbl">TU</div><div class="metric-mini-val">Surat Resmi</div></div>
+            </div>
+            <button type="button" class="widget-cta-btn" onclick="goToStep(4)">
+              Berangkat Survei ke Lokasi Kejadian &rarr;
+            </button>
+          </div>
+        `
+      },
+      {
+        eyebrow: 'LANGKAH 4 • SURVEI DI LOKASI KEJADIAN (TKP)',
+        line1: 'Survei Langsung',
+        line2: 'di Lokasi Kejadian.',
+        desc: 'Tim Teknis PU berangkat ke lokasi sungai/tanggul yang dilaporkan untuk meninjau kerusakan, mengukur debit, dan menyiapkan penanganan alat berat.',
+        camTarget: { x: 41.5, y: 1.0, z: 26.0 },
+        zoom: 1.12,
+        waypoints: [{ x: 43.5, z: 12.0 }, { x: 42.5, z: 24.5 }],
+        widget: `
+          <div class="info-widget-card">
+            <div class="widget-status-bar">
+              <span class="status-dot-live"></span>
+              <span>Lokasi Lapangan — Sungai &amp; Tanggul</span>
+            </div>
+            <div class="ticket-dark-box">
+              <div>
+                <div class="ticket-dark-label">STATUS SURVEI TKP</div>
+                <div class="ticket-dark-code" style="font-size:1.1rem;">Peninjauan Lokasi (75%)</div>
+              </div>
+              <div class="ticket-loket-badge">Tim<br>Teknis</div>
+            </div>
+            <button type="button" class="widget-cta-btn" onclick="goToStep(5)">
+              Lanjut ke Surat Balasan Resmi &rarr;
+            </button>
+          </div>
+        `
+      },
+      {
+        eyebrow: 'LANGKAH 5 • BALASAN RESMI & ARSIP',
+        line1: 'Balasan Resmi',
+        line2: 'Terbit & Terarsip.',
+        desc: 'Sakres menerbitkan nomor surat balasan resmi dan mengarsipkan berkas ke Buku Agenda Surat. Pemohon dapat memantau hasil via kode tiket.',
+        camTarget: { x: 27.5, y: 0.8, z: 26.0 },
+        zoom: 1.2,
+        waypoints: [{ x: 35.5, z: 26.0 }, { x: 29.5, z: 27.2 }],
+        widget: `
+          <div class="info-widget-card">
+            <div class="widget-status-bar">
+              <span class="status-dot-live"></span>
+              <span>Selesai Ditangani (ACC)</span>
+            </div>
+            <div class="ticket-dark-box" style="background:#14532D;">
+              <div>
+                <div class="ticket-dark-label">HASIL AKHIR</div>
+                <div class="ticket-dark-code" style="font-size:1.1rem;">Surat Balasan Terbit ✓</div>
+              </div>
+              <div class="ticket-loket-badge" style="background:#22C55E; color:#fff;">ACC</div>
+            </div>
+            <button type="button" class="widget-cta-btn" onclick="goToStep(0)">
+              ↺ Ulangi Tur 3D dari Awal
+            </button>
+          </div>
+        `
+      }
+    ];
+
+    let scene, camera, renderer;
+    let walkerGroup, leftLeg, rightLeg, leftArm, rightArm;
+    let serviceCar, excavatorArm, beaconRing;
+    const camCurrent = new THREE.Vector3(-3.8, 2.0, 1.5);
+    const camGoal = new THREE.Vector3(-3.8, 2.0, 1.5);
+    let charWaypoints = [new THREE.Vector3(0, 0, 5.5)];
+    let zoomCurrent = 0.98;
+    let zoomGoal = 0.98;
+
+    function createBox(w, h, d, color, x, y, z) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mat = new THREE.MeshLambertMaterial({ color });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      scene.add(mesh);
+      return mesh;
+    }
+
+    function addSoftGroundShadow(w, d, x, z, opacity = 0.1) {
+      const s = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, d),
+        new THREE.MeshBasicMaterial({ color: 0x0D2B54, transparent: true, opacity })
+      );
+      s.rotation.x = -Math.PI / 2;
+      s.position.set(x + 0.45, 0.02, z + 0.45);
+      scene.add(s);
+    }
+
+    function createTextPlane(text, bg, fg, w, h, fontSize = 44, subText = '') {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = Math.round(512 * (h / w));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = fg;
+      ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, c.width / 2, subText ? c.height * 0.4 : c.height / 2);
+      if (subText) {
+        ctx.font = `600 ${Math.round(fontSize * 0.55)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = '#FABE2C';
+        ctx.fillText(subText, c.width / 2, c.height * 0.72);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshBasicMaterial({ map: tex });
+    }
+
+    function createWallSign(text, x, y, z, bg = '#153E75', fg = '#FFFFFF') {
+      const mat = createTextPlane(text, bg, fg, 3.6, 0.55, 42);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.55), mat);
+      mesh.position.set(x, y, z);
+      scene.add(mesh);
+      return mesh;
+    }
+
+    function createPlant(x, z) {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.45, 10), new THREE.MeshLambertMaterial({ color: 0xE2E8F0 }));
+      pot.position.set(x, 0.22, z);
+      scene.add(pot);
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 10), new THREE.MeshLambertMaterial({ color: 0x16A34A }));
+      bush.position.set(x, 0.68, z);
+      scene.add(bush);
+    }
+
+    function createTree(x, z) {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 1.1, 8), new THREE.MeshLambertMaterial({ color: 0x78350F }));
+      trunk.position.set(x, 0.55, z);
+      scene.add(trunk);
+      const leafMat = new THREE.MeshLambertMaterial({ color: 0x16A34A });
+      const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 10), leafMat);
+      c1.position.set(x, 1.55, z);
+      scene.add(c1);
+      const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), new THREE.MeshLambertMaterial({ color: 0x22C55E }));
+      c2.position.set(x + 0.35, 1.35, z + 0.25);
+      scene.add(c2);
+      addSoftGroundShadow(1.6, 1.6, x, z, 0.1);
+    }
+
+    function createCharacter(shirtColor, headColor, x, z, opts = {}) {
+      const { hairColor = 0x1E293B, isHijab = false, seated = false, rotY = 0 } = opts;
+      const g = new THREE.Group();
+      const matShirt = new THREE.MeshLambertMaterial({ color: shirtColor });
+      const matPants = new THREE.MeshLambertMaterial({ color: 0x0D2B54 });
+      const matHead = new THREE.MeshLambertMaterial({ color: headColor });
+      const matHair = new THREE.MeshLambertMaterial({ color: hairColor });
+      const matShoe = new THREE.MeshLambertMaterial({ color: 0x1E293B });
+
+      const shadowDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.45, 12),
+        new THREE.MeshBasicMaterial({ color: 0x0D2B54, transparent: true, opacity: 0.14 })
+      );
+      shadowDisc.rotation.x = -Math.PI / 2;
+      shadowDisc.position.y = 0.03;
+      g.add(shadowDisc);
+
+      const bodyGroup = new THREE.Group();
+      bodyGroup.position.y = seated ? 0.52 : 0.72;
+      g.add(bodyGroup);
+
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.42, 6, 12), matShirt);
+      torso.position.y = 0.38;
+      bodyGroup.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 12), matHead);
+      head.position.y = 0.94;
+      bodyGroup.add(head);
+
+      if (isHijab) {
+        const hijab = new THREE.Mesh(new THREE.SphereGeometry(0.255, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.68), matHair);
+        hijab.position.set(0, 0.96, -0.02);
+        hijab.rotation.x = -0.25;
+        bodyGroup.add(hijab);
+      } else {
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.242, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), matHair);
+        hair.position.set(0, 0.97, -0.01);
+        hair.rotation.x = -0.2;
+        bodyGroup.add(hair);
+      }
+
+      const legLPivot = new THREE.Group();
+      legLPivot.position.set(-0.13, seated ? 0.52 : 0.72, 0);
+      const legLMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.36, 4, 8), matPants);
+      legLMesh.position.y = -0.28;
+      legLPivot.add(legLMesh);
+      const shoeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.1, 4, 8), matShoe);
+      shoeL.rotation.x = Math.PI / 2;
+      shoeL.position.set(0, -0.58, 0.06);
+      legLPivot.add(shoeL);
+      g.add(legLPivot);
+
+      const legRPivot = new THREE.Group();
+      legRPivot.position.set(0.13, seated ? 0.52 : 0.72, 0);
+      const legRMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.36, 4, 8), matPants);
+      legRMesh.position.y = -0.28;
+      legRPivot.add(legRMesh);
+      const shoeR = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.1, 4, 8), matShoe);
+      shoeR.rotation.x = Math.PI / 2;
+      shoeR.position.set(0, -0.58, 0.06);
+      legRPivot.add(shoeR);
+      g.add(legRPivot);
+
+      if (seated) {
+        legLPivot.rotation.x = -Math.PI / 2.2;
+        legRPivot.rotation.x = -Math.PI / 2.2;
+      }
+
+      const armLPivot = new THREE.Group();
+      armLPivot.position.set(-0.34, 0.62, 0);
+      const armLMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.36, 4, 8), matShirt);
+      armLMesh.position.y = -0.22;
+      armLPivot.add(armLMesh);
+      bodyGroup.add(armLPivot);
+
+      const armRPivot = new THREE.Group();
+      armRPivot.position.set(0.34, 0.62, 0);
+      const armRMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.36, 4, 8), matShirt);
+      armRMesh.position.y = -0.22;
+      armRPivot.add(armRMesh);
+      bodyGroup.add(armRPivot);
+
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+      return { g, legL: legLPivot, legR: legRPivot, armL: armLPivot, armR: armRPivot };
+    }
+
+    function createRoomShell(cx, cz, wallColor = 0x153E75, hasDoorLeft = true) {
+      addSoftGroundShadow(12.8, 10.8, cx, cz, 0.09);
+      createBox(12, 0.2, 10, 0xFFFFFF, cx, -0.1, cz);
+      createBox(12, 3.2, 0.32, 0xFFFFFF, cx, 1.6, cz - 4.85);
+      createBox(12.2, 0.26, 0.44, 0xFABE2C, cx, 3.28, cz - 4.85);
+
+      if (hasDoorLeft) {
+        createBox(0.32, 3.2, 3.4, 0xF8FAFC, cx - 5.85, 1.6, cz - 3.3);
+        createBox(0.32, 3.2, 3.4, 0xF8FAFC, cx - 5.85, 1.6, cz + 3.3);
+        createBox(0.44, 0.26, 10.2, 0xFABE2C, cx - 5.85, 3.28, cz);
+      }
+      createBox(0.32, 3.2, 10, 0xF1F5F9, cx + 5.85, 1.6, cz);
+      createBox(0.44, 0.26, 10.2, wallColor, cx + 5.85, 3.28, cz);
+    }
+
+    function initThree() {
+      const canvas = document.getElementById('threeCanvas');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xEEF3FA);
+
+      const aspect = window.innerWidth / window.innerHeight;
+      const d = 10.5;
+      camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 220);
+      camera.position.set(18, 18, 18);
+      camera.lookAt(camCurrent);
+
+      // Crisp antialias + bright studio color space (no shadowMap overhead)
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = false;
+
+      // Bright studio lighting so white buildings look pure crisp white (never dim/murky!)
+      const ambient = new THREE.AmbientLight(0xFFFFFF, 2.1);
+      scene.add(ambient);
+
+      const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xF8FAFC, 1.6);
+      scene.add(hemi);
+
+      const dirLight = new THREE.DirectionalLight(0xFFFDF8, 1.35);
+      dirLight.position.set(18, 32, 24);
+      scene.add(dirLight);
+
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 160),
+        new THREE.MeshBasicMaterial({ color: 0xEEF3FA })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.set(25, 0, 14);
+      scene.add(ground);
+
+      const grid = new THREE.GridHelper(200, 50, 0xCBD5E1, 0xE2E8F0);
+      grid.position.set(25, 0.01, 14);
+      scene.add(grid);
+
+      // Glowing PU Gold Path
+      const pathPts = [
+        new THREE.Vector3(0, 0.05, 5.5),
+        new THREE.Vector3(0, 0.05, 0),
+        new THREE.Vector3(15.5, 0.05, 0),
+        new THREE.Vector3(29.5, 0.05, 0),
+        new THREE.Vector3(43.5, 0.05, 0),
+        new THREE.Vector3(43.5, 0.05, 26),
+        new THREE.Vector3(29.5, 0.05, 26)
+      ];
+      for (let i = 0; i < pathPts.length - 1; i++) {
+        const p1 = pathPts[i];
+        const p2 = pathPts[i + 1];
+        const len = p1.distanceTo(p2);
+        const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+        const seg = new THREE.Mesh(
+          new THREE.BoxGeometry(Math.abs(p2.x - p1.x) > 0.1 ? len : 0.36, 0.06, Math.abs(p2.z - p1.z) > 0.1 ? len : 0.36),
+          new THREE.MeshBasicMaterial({ color: 0xFABE2C })
+        );
+        seg.position.copy(mid);
+        scene.add(seg);
+      }
+
+      // 1. STATION 0: GEDUNG KEMENTERIAN PU (0, 0)
+      addSoftGroundShadow(8.5, 7.5, 0.5, -0.5, 0.1);
+      createBox(5.2, 7.2, 4.6, 0xFFFFFF, 0.2, 3.6, -1.0); // Taller bright white tower
+      const towerLogo = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 0.85),
+        createTextPlane('PU.', '#FFFFFF', '#0D2B54', 2.6, 0.85, 88)
+      );
+      towerLogo.position.set(0.2, 6.45, 1.33); // Positioned cleanly ABOVE top window row!
+      scene.add(towerLogo);
+
+      // 5 floors of windows (max Y = 5.3, cleanly below PU. logo!)
+      for (let floorY = 2.4; floorY <= 5.4; floorY += 0.72) {
+        for (let wx = -1.7; wx <= 2.1; wx += 0.76) {
+          createBox(0.46, 0.44, 0.08, 0x1E293B, wx, floorY, 1.32);
+        }
+        for (let wz = -2.6; wz <= 0.6; wz += 0.8) {
+          createBox(0.08, 0.44, 0.46, 0x334155, -2.42, floorY, wz);
+        }
+      }
+
+      // Helipad ring on roof (y = 7.23)
+      const heliRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.95, 1.25, 24),
+        new THREE.MeshBasicMaterial({ color: 0xFABE2C, side: THREE.DoubleSide })
+      );
+      heliRing.rotation.x = -Math.PI / 2;
+      heliRing.position.set(0.2, 7.23, -1.0);
+      scene.add(heliRing);
+
+      // Tall PU Navy vertical accent fin
+      createBox(2.3, 8.4, 1.15, 0x153E75, 3.55, 4.2, -2.1);
+      createBox(2.34, 0.28, 1.2, 0xFABE2C, 3.55, 8.45, -2.1);
+
+      // Podium Lobby + label
+      createBox(6.8, 1.75, 3.2, 0xFFFFFF, -0.3, 0.88, 2.2);
+      const podiumSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 0.5),
+        createTextPlane('Pelayanan Terpadu 24 Jam', '#FFFFFF', '#0D2B54', 3.6, 0.5, 34)
+      );
+      podiumSign.position.set(-0.3, 1.42, 3.82);
+      scene.add(podiumSign);
+
+      createBox(2.0, 1.15, 0.22, 0xFABE2C, -0.3, 0.58, 3.82);
+      createBox(1.4, 0.9, 0.25, 0x0D2B54, -0.3, 0.45, 3.84);
+
+      // Asphalt driveway
+      createBox(3.4, 0.08, 9.2, 0x1E293B, -0.3, 0.04, 8.3);
+      for (let dz = 4.6; dz <= 11.8; dz += 1.4) {
+        createBox(0.16, 0.09, 0.65, 0xFFFFFF, -0.3, 0.05, dz);
+      }
+
+      // Low Right Annex Building
+      addSoftGroundShadow(6.4, 3.6, 6.4, 5.2, 0.09);
+      createBox(5.8, 1.35, 3.0, 0xFFFFFF, 6.4, 0.68, 5.2);
+      for (let sx = 4.4; sx <= 8.4; sx += 1.3) {
+        createBox(0.75, 0.18, 1.2, 0x334155, sx, 1.4, 5.2);
+      }
+      createTree(-4.4, 2.5);
+      createTree(4.6, 2.4);
+      createTree(9.6, 3.8);
+
+      serviceCar = new THREE.Group();
+      const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.58, 2.2), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+      carBody.position.y = 0.45;
+      serviceCar.add(carBody);
+      const carStripe = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 1.45), new THREE.MeshLambertMaterial({ color: 0xFABE2C }));
+      carStripe.position.y = 0.45;
+      serviceCar.add(carStripe);
+      serviceCar.position.set(-0.3, 0, 8.0);
+      scene.add(serviceCar);
+
+      // 2. STATION 1: LOKET PENERIMAAN (15.5, 0)
+      createRoomShell(15.5, 0, 0x153E75, true);
+      createWallSign('+ PENERIMAAN', 15.5, 2.55, -4.64, '#153E75', '#FABE2C');
+      createBox(5.8, 1.05, 1.2, 0xFFFFFF, 15.5, 0.52, -1.6);
+      createBox(6.0, 0.18, 1.35, 0xFABE2C, 15.5, 1.1, -1.6);
+      createBox(0.7, 0.48, 0.1, 0x0D2B54, 14.0, 1.42, -1.5);
+      createBox(0.7, 0.48, 0.1, 0x0D2B54, 17.0, 1.42, -1.5);
+      createBox(2.4, 1.4, 0.14, 0x0D2B54, 19.6, 2.1, -4.66);
+      const tvFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 1.2),
+        createTextPlane('PU-1617', '#0D2B54', '#FFFFFF', 2.2, 1.2, 72, 'LOKET 2 • ANTRIAN')
+      );
+      tvFace.position.set(19.6, 2.1, -4.58);
+      scene.add(tvFace);
+      createCharacter(0x1E5199, 0xFDBA74, 14.0, -2.7, { isHijab: true, hairColor: 0x92400E });
+      createCharacter(0x1E5199, 0xFDBA74, 17.0, -2.7);
+      createPlant(11.4, -3.6);
+      createPlant(19.8, -3.6);
+
+      const seatColors = [0x0F766E, 0x1E5199, 0xEA580C, 0xB45309, 0x153E75];
+      let scIdx = 0;
+      for (let cx = 13.5; cx <= 17.5; cx += 1.4) {
+        createBox(0.85, 0.45, 0.85, 0xFABE2C, cx, 0.25, 2.2);
+        createCharacter(seatColors[scIdx % seatColors.length], 0xFDBA74, cx, 2.2, { seated: true, rotY: Math.PI, isHijab: scIdx === 1 });
+        scIdx++;
+      }
+      for (let cx = 14.2; cx <= 16.8; cx += 1.4) {
+        createBox(0.85, 0.45, 0.85, 0xFABE2C, cx, 0.25, 3.6);
+        if (scIdx % 2 === 1) {
+          createCharacter(seatColors[scIdx % seatColors.length], 0xFDBA74, cx, 3.6, { seated: true, rotY: Math.PI, isHijab: true });
+        }
+        scIdx++;
+      }
+
+      // 3. STATION 2: VERIFIKASI BERKAS (29.5, 0)
+      createRoomShell(29.5, 0, 0x153E75, true);
+      createWallSign('+ VERIFIKASI', 29.5, 2.55, -4.64, '#153E75', '#FABE2C');
+      createBox(2.4, 2.2, 0.45, 0xFFFFFF, 34.0, 1.1, -4.3);
+      const folderColors = [0x153E75, 0xFABE2C, 0x16A34A, 0x3B82F6, 0xEF4444];
+      for (let fy = 0.65; fy <= 1.85; fy += 0.6) {
+        for (let fx = 33.1; fx <= 34.7; fx += 0.4) {
+          createBox(0.28, 0.36, 0.32, folderColors[Math.round(fx * 10) % folderColors.length], fx, fy, -4.25);
+        }
+      }
+      createBox(0.65, 1.5, 0.55, 0xCBD5E1, 25.8, 0.75, -1.6);
+      createCharacter(0x0F766E, 0xFDBA74, 26.8, -1.6, { isHijab: true, hairColor: 0xFEF3C7, rotY: -0.6 });
+      createBox(3.8, 0.9, 1.6, 0xFABE2C, 31.2, 0.45, -1.8);
+      createBox(3.9, 0.15, 1.7, 0xFFFFFF, 31.2, 0.95, -1.8);
+      createBox(1.1, 0.7, 0.12, 0x0D2B54, 31.2, 1.38, -2.0);
+      createCharacter(0xFFFFFF, 0xFDBA74, 31.2, -3.1);
+      createBox(2.2, 1.6, 0.18, 0xDCFCE7, 33.4, 0.8, 2.2);
+
+      // 4. STATION 3: DISPOSISI PIMPINAN (43.5, 0)
+      createRoomShell(43.5, 0, 0x0D2B54, true);
+      createWallSign('+ DISPOSISI', 43.5, 2.55, -4.64, '#0D2B54', '#FABE2C');
+      createBox(4.6, 0.95, 2.0, 0xFABE2C, 43.5, 0.48, -1.4);
+      createCharacter(0x153E75, 0xFDBA74, 43.5, -2.8);
+      beaconRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.1, 1.45, 24),
+        new THREE.MeshBasicMaterial({ color: 0xFABE2C, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      beaconRing.rotation.x = -Math.PI / 2;
+      beaconRing.position.set(43.5, 0.08, 1.2);
+      scene.add(beaconRing);
+
+      // 5. STATION 4: TKP LAPANGAN (43.5, 26)
+      createBox(16, 0.22, 14, 0xDCFCE7, 43.5, -0.1, 26);
+      createBox(16, 0.18, 4.2, 0x3B82F6, 43.5, 0.04, 29.5);
+      createBox(16, 0.65, 1.4, 0x94A3B8, 43.5, 0.3, 27.0);
+      createBox(2.8, 0.75, 1.5, 0xF59E0B, 42.0, 0.38, 27.0);
+      createBox(0.8, 0.45, 0.6, 0xD97706, 40.7, 0.22, 25.6);
+      createBox(0.8, 0.45, 0.6, 0xD97706, 43.3, 0.22, 25.6);
+      createTree(37.0, 21.2);
+      createTree(50.0, 22.0);
+      createBox(2.2, 0.9, 1.5, 0xFABE2C, 46.7, 0.45, 24.8);
+      createBox(1.2, 1.1, 1.2, 0x0D2B54, 46.9, 1.25, 24.8);
+      excavatorArm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.2, 0.35), new THREE.MeshLambertMaterial({ color: 0xF59E0B }));
+      excavatorArm.position.set(45.5, 1.8, 25.6);
+      excavatorArm.rotation.z = 0.55;
+      scene.add(excavatorArm);
+      createCharacter(0xF97316, 0xFDBA74, 43.7, 24.6);
+
+      // 6. STATION 5: BALASAN RESMI & ARSIP (29.5, 26)
+      createRoomShell(29.5, 26, 0x0D2B54, true);
+      createWallSign('+ BALASAN & ARSIP', 29.5, 2.55, 21.36, '#0D2B54', '#FABE2C');
+      createBox(4.8, 1.0, 1.6, 0xFFFFFF, 29.5, 0.5, 24.5);
+      createBox(1.8, 0.9, 1.8, 0x16A34A, 32.7, 0.45, 24.2);
+      createCharacter(0x153E75, 0xFDBA74, 29.5, 23.2);
+
+      // Walking Character
+      const w = createCharacter(0xF97316, 0xFED7AA, 0, 5.5);
+      walkerGroup = w.g;
+      leftLeg = w.legL;
+      rightLeg = w.legR;
+      leftArm = w.armL;
+      rightArm = w.armR;
+
+      window.addEventListener('resize', onResize);
+      requestAnimationFrame(animate);
+    }
+
+    function updateCameraFrustum() {
+      const aspect = window.innerWidth / window.innerHeight;
+      const d = 10.5 / zoomCurrent;
+      camera.left = -d * aspect;
+      camera.right = d * aspect;
+      camera.top = d;
+      camera.bottom = -d;
+      camera.updateProjectionMatrix();
+    }
+
+    function onResize() {
+      updateCameraFrustum();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    let lastTime = performance.now();
+    let clockT = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      clockT += dt;
+
+      const camAlpha = 1 - Math.exp(-2.8 * dt);
+      camCurrent.lerp(camGoal, camAlpha);
+
+      if (Math.abs(zoomGoal - zoomCurrent) > 0.0005) {
+        zoomCurrent += (zoomGoal - zoomCurrent) * camAlpha;
+        updateCameraFrustum();
+      }
+
+      camera.position.set(camCurrent.x + 18, camCurrent.y + 18, camCurrent.z + 18);
+      camera.lookAt(camCurrent);
+
+      if (charWaypoints.length > 0) {
+        const targetPt = charWaypoints[0];
+        const dist = walkerGroup.position.distanceTo(targetPt);
+        if (dist > 0.15) {
+          const dirVec = new THREE.Vector3().subVectors(targetPt, walkerGroup.position).normalize();
+          walkerGroup.position.addScaledVector(dirVec, Math.min(dist, 8.2 * dt));
+          walkerGroup.rotation.y = Math.atan2(dirVec.x, dirVec.z);
+          const swing = Math.sin(clockT * 10) * 0.55;
+          leftLeg.rotation.x = swing;
+          rightLeg.rotation.x = -swing;
+          leftArm.rotation.x = -swing * 0.85;
+          rightArm.rotation.x = swing * 0.85;
+          walkerGroup.position.y = Math.abs(Math.sin(clockT * 10)) * 0.06;
+        } else {
+          charWaypoints.shift();
+        }
+      } else {
+        leftLeg.rotation.x *= 0.85;
+        rightLeg.rotation.x *= 0.85;
+        leftArm.rotation.x *= 0.85;
+        rightArm.rotation.x *= 0.85;
+        walkerGroup.position.y *= 0.85;
+      }
+
+      if (serviceCar) serviceCar.position.z = 8.0 + Math.sin(clockT * 0.8) * 1.4;
+      if (excavatorArm) excavatorArm.rotation.z = 0.55 + Math.sin(clockT * 1.8) * 0.14;
+      if (beaconRing) {
+        const p = (clockT * 0.75) % 1;
+        const s = 1 + p * 0.65;
+        beaconRing.scale.set(s, s, 1);
+        beaconRing.material.opacity = (1 - p) * 0.75;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    let currentStep = 0;
+    let autoPlayTimer = null;
+    let wheelLock = false;
+
+    const copyBox = document.getElementById('copyBox');
+    const stepEyebrow = document.getElementById('stepEyebrow');
+    const stepHeadline = document.getElementById('stepHeadline');
+    const stepDesc = document.getElementById('stepDesc');
+    const stepWidgetContainer = document.getElementById('stepWidgetContainer');
+    const btnAutoPlay = document.getElementById('btnAutoPlay');
+    const autoPlayIcon = document.getElementById('autoPlayIcon');
+    const autoPlayText = document.getElementById('autoPlayText');
+
+    window.goToStep = function (index) {
+      const idx = ((index % STEPS.length) + STEPS.length) % STEPS.length;
+      currentStep = idx;
+      const data = STEPS[idx];
+
+      camGoal.set(data.camTarget.x, data.camTarget.y, data.camTarget.z);
+      zoomGoal = data.zoom;
+      charWaypoints = data.waypoints.map((p) => new THREE.Vector3(p.x, 0, p.z));
+
+      copyBox.classList.add('switching');
+      setTimeout(() => {
+        stepEyebrow.textContent = data.eyebrow;
+        stepHeadline.innerHTML = `${data.line1}<span class="accent-line">${data.line2}</span>`;
+        stepDesc.textContent = data.desc;
+        stepWidgetContainer.innerHTML = data.widget;
+        copyBox.classList.remove('switching');
+      }, 150);
+
+      document.querySelectorAll('.step-tab').forEach((el) => {
+        el.classList.toggle('active', Number(el.dataset.step) === idx);
+      });
+      document.querySelectorAll('.nav-link-btn').forEach((el) => {
+        el.classList.toggle('active', Number(el.dataset.step) === idx);
+      });
+    };
+
+    function toggleAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btnAutoPlay.classList.remove('playing');
+        autoPlayIcon.textContent = '▶';
+        autoPlayText.textContent = 'Putar Tur 3D';
+      } else {
+        btnAutoPlay.classList.add('playing');
+        autoPlayIcon.textContent = '⏸';
+        autoPlayText.textContent = 'Jeda Tur';
+        goToStep(currentStep + 1);
+        autoPlayTimer = setInterval(() => {
+          goToStep(currentStep + 1);
+        }, 8500);
+      }
+    }
+
+    document.querySelectorAll('.step-tab, .nav-link-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (autoPlayTimer) toggleAutoPlay();
+        goToStep(Number(btn.dataset.step));
+      });
+    });
+
+    document.getElementById('btnNextStep').addEventListener('click', () => {
+      if (autoPlayTimer) toggleAutoPlay();
+      goToStep(currentStep + 1);
+    });
+
+    btnAutoPlay.addEventListener('click', toggleAutoPlay);
+    window.addEventListener('resize', onResize);
+
+    const isEmbedded = new URLSearchParams(window.location.search).get('embed') === '1';
+    if (isEmbedded) {
+      const backBtn = document.querySelector('.btn-pill-ghost');
+      if (backBtn) backBtn.style.display = 'none';
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goToStep(currentStep + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goToStep(currentStep - 1);
+    });
+
+    if (!isEmbedded) {
+      window.addEventListener('wheel', (e) => {
+        if (wheelLock || Math.abs(e.deltaY) < 20) return;
+        wheelLock = true;
+        goToStep(e.deltaY > 0 ? currentStep + 1 : currentStep - 1);
+        setTimeout(() => { wheelLock = false; }, 650);
+      }, { passive: true });
+    }
+
+    initThree();
+    goToStep(0);
+  </script>
+</body>
+</html>
